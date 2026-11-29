@@ -253,6 +253,7 @@ export default function MainInteraction() {
   })
   const [resourceChoice, setResourceChoice] = useState(null)
   const [showSurveyButton, setShowSurveyButton] = useState(false)
+  const [autoFinishRequested, setAutoFinishRequested] = useState(false)
   const [suggestedResources, setSuggestedResources] = useState([])
   const displayedResources = suggestedResources.slice(0, 3)
   const [openedResources, setOpenedResources] = useState([])
@@ -2520,7 +2521,9 @@ export default function MainInteraction() {
     const viewResources = selectedNextSteps.resources
 
     // Log the participant's confirmed next-step selections.
-    fetch(`${BASE_URL}/logs/log-next-steps-selected`, {
+    setIsResponding(true)
+
+    await fetch(`${BASE_URL}/logs/log-next-steps-selected`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -2557,8 +2560,6 @@ export default function MainInteraction() {
         timestamp: new Date().toISOString(),
       },
     ])
-
-    setIsResponding(true)
 
     // Slide the selection panel away.
     setShowChatInput(false)
@@ -2604,11 +2605,17 @@ export default function MainInteraction() {
       setShowChatInput(hasViewedMaterials)
 
       setIsResponding(false)
+
+      if (!hasViewedMaterials) {
+        setAutoFinishRequested(true)
+      }
     }
   }
 
-  function handleDeliverySelection() {
-    if (isResponding) return
+  async function handleDeliverySelection() {
+    if (isResponding || finishing) return
+
+    setIsResponding(true)
 
     const sendQuestions = showDiscussionQuestions && selectedDelivery.questions
 
@@ -2655,7 +2662,7 @@ export default function MainInteraction() {
     }
 
     // Save delivery preferences and the formatted message.
-    fetch(`${BASE_URL}/logs/log-material-delivery`, {
+    await fetch(`${BASE_URL}/logs/log-material-delivery`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -2694,6 +2701,8 @@ export default function MainInteraction() {
     setShowDeliveryChoice(false)
     setShowChatInput(false)
     setShowSurveyButton(true)
+    setIsResponding(false)
+    setAutoFinishRequested(true)
   }
 
   async function handleResourceChoice(choice) {
@@ -3042,6 +3051,13 @@ export default function MainInteraction() {
       setFinishing(false)
     }
   }
+
+  useEffect(() => {
+    if (autoFinishRequested && !isResponding && !finishing) {
+      setAutoFinishRequested(false)
+      handleFinish()
+    }
+  }, [autoFinishRequested, isResponding, finishing])
 
   // ---------------------------------------------------------------------------
   // Start overlay
