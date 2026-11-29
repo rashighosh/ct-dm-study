@@ -32,9 +32,9 @@ import introSequences from '../data/introSequences.json'
 import SwipingCards from './SwipingCards'
 import { INTRO_VISUAL_CUES } from '../data/introVisualCues'
 
-const BASE_URL = 'http://127.0.0.1:8000'
-// const BASE_URL =
-//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+// const BASE_URL = 'http://127.0.0.1:8000'
+const BASE_URL =
+  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
 
 const CONDITION_SINGLE_INFO = 1
 const CONDITION_SINGLE_COMBINED = 2
