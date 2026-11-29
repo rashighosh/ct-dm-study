@@ -51,6 +51,8 @@ const JORDAN_OPENING_FILLER =
 
 const ALEX_TOPIC_FILLER = `Alright, thank you for sharing those thoughts. Based on what you shared and the information available to me, I have identified a few topics that you might find relevant.`
 
+const ALEX_TOPIC_FILLER_SINGLE = `To help you get started, I'll review the information available to me and identify three topics that may be helpful for understanding clinical trial participation.`
+
 const ALEX_TOPIC_SELECTION_INSTRUCTIONS =
   'You can keep these suggestions or change any of them using the options below. ' +
   "Once you're satisfied with your selections, click Continue to start exploring these topics."
@@ -63,6 +65,10 @@ const STUDY_FILLER_AUDIO = {
   alexTopic: {
     audio: '/intro-voices/doctor-audio-ALEX_TOPIC_FILLER.mp3',
     timestamps: '/intro-voices/doctor-timestamps-ALEX_TOPIC_FILLER.json',
+  },
+  alexTopicSingle: {
+    audio: '/intro-voices/doctor-audio-ALEX_TOPIC_FILLER_SINGLE.mp3',
+    timestamps: '/intro-voices/doctor-timestamps-ALEX_TOPIC_FILLER_SINGLE.json',
   },
   alexInstructions: {
     audio: '/intro-voices/doctor-audio-ALEX_TOPIC_SELECTION_INSTRUCTIONS.mp3',
@@ -120,17 +126,6 @@ function waitForCharacterRender(container, timeout = 10000) {
 
     check()
   })
-}
-
-function shuffleArray(array) {
-  const shuffled = [...array]
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
-  }
-
-  return shuffled
 }
 
 export default function MainInteraction() {
@@ -259,11 +254,7 @@ export default function MainInteraction() {
   const [resourceChoice, setResourceChoice] = useState(null)
   const [showSurveyButton, setShowSurveyButton] = useState(false)
   const [suggestedResources, setSuggestedResources] = useState([])
-  const [shuffledResources] = useState(() => shuffleArray(RESOURCES))
-  const displayedResources =
-    condition === CONDITION_SINGLE_INFO
-      ? shuffledResources
-      : suggestedResources.slice(0, 3)
+  const displayedResources = suggestedResources.slice(0, 3)
   const [openedResources, setOpenedResources] = useState([])
   const openedResourcesRef = useRef([])
   const resourceLoggingQueueRef = useRef(Promise.resolve())
@@ -1068,8 +1059,16 @@ export default function MainInteraction() {
       return
 
     setFocusedCharacter('Alex')
-    // Alex continues thinking for another 1.5 seconds.
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+
+    // Begin thinking in the single-agent conditions.
+    // In Condition 3, Alex is already thinking during Jordan's handoff.
+    if (isSingleAgent) {
+      playGesture('thinkingDoctor')
+    }
+
+    await new Promise((resolve) =>
+      setTimeout(resolve, isSingleAgent ? 3000 : 1000),
+    )
     setAwaitingTopicElaboration(false)
     setIsResponding(true)
     setResponseStatus('Preparing information')
@@ -1121,6 +1120,7 @@ export default function MainInteraction() {
       console.error('Could not start Alex topic:', error)
       alert('Could not load the topic information. Please try again.')
     } finally {
+      playGesture('stopAlexGesture')
       setIsResponding(false)
       setResponseStatus('')
     }
@@ -1294,47 +1294,39 @@ export default function MainInteraction() {
 
     try {
       // Prepare Alex's personalized resource recommendations.
-      const alexClosingPromise =
-        condition !== CONDITION_SINGLE_INFO
-          ? fetch(`${BASE_URL}/study/alex-closing`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                participant_id: participantId,
-                history: messages.filter(
-                  (message) => message.from !== 'system',
-                ),
-              }),
-            })
-              .then(async (response) => {
-                if (!response.ok) {
-                  throw new Error(`Alex closing failed: ${response.status}`)
-                }
+      const alexClosingPromise = fetch(`${BASE_URL}/study/alex-closing`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          participant_id: participantId,
+          history: messages.filter((message) => message.from !== 'system'),
+        }),
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`Alex closing failed: ${response.status}`)
+          }
 
-                const data = await response.json()
+          const data = await response.json()
 
-                setAlexMaterialOverview(data.spoken_overview)
+          setAlexMaterialOverview(data.spoken_overview)
 
-                alexMaterialSpeechRef.current = prepareSpeech(
-                  data.spoken_overview,
-                  'doctor',
-                ).catch((error) => {
-                  console.error(
-                    'Could not prepare Alex material overview:',
-                    error,
-                  )
-                  return null
-                })
+          alexMaterialSpeechRef.current = prepareSpeech(
+            data.spoken_overview,
+            'doctor',
+          ).catch((error) => {
+            console.error('Could not prepare Alex material overview:', error)
+            return null
+          })
 
-                return data
-              })
-              .catch((error) => {
-                console.error('Could not prepare Alex closing:', error)
-                return null
-              })
-          : null
+          return data
+        })
+        .catch((error) => {
+          console.error('Could not prepare Alex closing:', error)
+          return null
+        })
 
       // Prepare Jordan's closing response while Alex speaks.
       const jordanClosingPromise =
@@ -1382,31 +1374,13 @@ export default function MainInteraction() {
               })
           : null
 
-      // Prepare a general resource overview for Condition 1.
-      if (condition === CONDITION_SINGLE_INFO) {
-        const overview =
-          'Here are some credible resources that provide additional information about clinical trial participation. ' +
-          'You can click on any resource to preview it and explore whichever ones interest you.'
-
-        setAlexMaterialOverview(overview)
-
-        alexMaterialSpeechRef.current = prepareSpeech(overview, 'doctor').catch(
-          (error) => {
-            console.error('Could not prepare resource overview:', error)
-            return null
-          },
-        )
-      }
-
       // Alex invites the participant to explore additional resources.
       // Alex concludes the conversation and introduces resources.
       const alexClosingInvitation =
         "Alright, we've now explored all three of your selected topics. " +
         'Our conversation today is just one step in understanding clinical trial participation. ' +
         'I realize that you may have additional questions or areas you wish to learn more about. ' +
-        (condition === CONDITION_SINGLE_INFO
-          ? 'There are several credible resources available that can help you learn more about clinical trial participation. '
-          : 'Based on our conversation, I have identified a few credible resources that may be relevant to you. ') +
+        'Based on our conversation, I have identified a few credible resources that may be relevant to you. ' +
         'If you are interested, you can select the option below to view them.'
 
       setMessages((previous) => [
@@ -1730,23 +1704,27 @@ export default function MainInteraction() {
   async function startTopicPreparation(conversationHistory) {
     setIsResponding(true)
     setResponseStatus('Preparing topics')
-    playGesture('thinkingDoctor')
+    if (condition !== CONDITION_SINGLE_INFO) {
+      playGesture('thinkingDoctor')
+    }
 
     try {
+      const isInfoOnly = condition === CONDITION_SINGLE_INFO
+
       const alexFillerMessage = {
         from: 'Alex',
-        text: ALEX_TOPIC_FILLER,
+        text: isInfoOnly ? ALEX_TOPIC_FILLER_SINGLE : ALEX_TOPIC_FILLER,
       }
 
-      const isInfoOnly = condition === CONDITION_SINGLE_INFO
+      const alexFillerAudio = isInfoOnly
+        ? STUDY_FILLER_AUDIO.alexTopicSingle
+        : STUDY_FILLER_AUDIO.alexTopic
 
       const topicPreparationHistory = isInfoOnly
         ? conversationHistory
         : [...conversationHistory, alexFillerMessage]
 
-      if (!isInfoOnly) {
-        setMessages((previous) => [...previous, alexFillerMessage])
-      }
+      setMessages((previous) => [...previous, alexFillerMessage])
       // Start selecting the three topics in the background
       // while Alex delivers his scripted transition.
       const topicEndpoint =
@@ -1780,9 +1758,10 @@ export default function MainInteraction() {
 
       setResponseStatus('')
 
-      // Pause for 5 seconds before Alex starts speaking.
-      // The backend continues preparing topics during this pause.
-      await new Promise((resolve) => setTimeout(resolve, 3000))
+      // Pause before speaking in Conditions 2 and 3.
+      if (!isInfoOnly) {
+        await new Promise((resolve) => setTimeout(resolve, 3000))
+      }
 
       // Slide the input area away as Alex prepares to speak.
       setShowChatInput(false)
@@ -1802,15 +1781,13 @@ export default function MainInteraction() {
       }
 
       try {
-        if (!isInfoOnly) {
-          await speakWithLipsyncStatic(
-            STUDY_FILLER_AUDIO.alexTopic.audio,
-            STUDY_FILLER_AUDIO.alexTopic.timestamps,
-            'doctor',
-            true,
-            setAlexSubtitle,
-          )
-        }
+        await speakWithLipsyncStatic(
+          alexFillerAudio.audio,
+          alexFillerAudio.timestamps,
+          'doctor',
+          true,
+          setAlexSubtitle,
+        )
       } finally {
         if (condition === CONDITION_MULTIPLE) {
           swivelJordanTowardAlex(false)
@@ -1822,8 +1799,17 @@ export default function MainInteraction() {
       // Wait for the topic-selection result if needed.
       setResponseStatus('Preparing topics')
 
+      if (isInfoOnly) {
+        playGesture('thinkingDoctor')
+        await new Promise((resolve) => setTimeout(resolve, 3000))
+      }
+
       // Wait for both topic recommendations and prepared audio.
       const { data, prepared } = await responsePromise
+
+      if (isInfoOnly) {
+        playGesture('stopAlexGesture')
+      }
 
       console.log('Topic preparation response:', data)
 
@@ -3076,7 +3062,11 @@ export default function MainInteraction() {
             </div>
 
             <hr />
-            <h1>Get Ready to Meet the Virtual Characters</h1>
+
+            <h1>
+              Get Ready to Meet the Virtual{' '}
+              {condition === CONDITION_MULTIPLE ? 'Characters' : 'Character'}
+            </h1>
 
             <div className="mi-start-information">
               <p>
@@ -3218,7 +3208,7 @@ export default function MainInteraction() {
               border: 'none',
               borderRadius: '8px',
               cursor: 'pointer',
-              display: 'flex',
+              display: 'none',
             }}
           >
             Skip Intro (Dev)
@@ -3444,7 +3434,13 @@ export default function MainInteraction() {
                   )}
                   {alexSubtitle && (
                     <div className="character-subtitle character-subtitle-alex">
-                      <div className="subtitle-name-pill subtitle-name-pill-alex">
+                      <div
+                        className={`subtitle-name-pill subtitle-name-pill-alex ${
+                          condition === CONDITION_SINGLE_COMBINED
+                            ? 'subtitle-name-pill-combined'
+                            : ''
+                        }`}
+                      >
                         Alex
                       </div>
                       {alexSubtitle}
@@ -3793,9 +3789,7 @@ export default function MainInteraction() {
                       <button
                         type="button"
                         disabled={
-                          isResponding ||
-                          (condition !== CONDITION_SINGLE_INFO &&
-                            suggestedResources.length === 0)
+                          isResponding || suggestedResources.length === 0
                         }
                         className={`next-step-card alex
                           ${selectedNextSteps.resources ? 'selected' : ''}

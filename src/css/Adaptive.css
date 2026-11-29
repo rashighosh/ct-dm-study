@@ -604,6 +604,10 @@
   white-space: nowrap;
 }
 
+.subtitle-name-pill-alex.subtitle-name-pill-combined::after {
+  content: 'Information & Support';
+}
+
 .subtitle-name-pill-jordan {
   left: 19%;
   background: rgb(var(--primary-purple));
@@ -2546,7 +2550,8 @@
 }
 
 .next-step-card {
-  flex: 1;
+  width: 35%;
+  flex: 0 1 35%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2564,7 +2569,8 @@
 }
 
 .next-step-card.resources {
-  flex: 1;
+  width: 45%;
+  flex: 0 1 45%;
   display: flex;
   flex-direction: row;
   align-items: center;

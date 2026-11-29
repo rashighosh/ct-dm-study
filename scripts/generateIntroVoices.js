@@ -5,15 +5,15 @@ const BASE_URL = 'http://127.0.0.1:8000'
 
 const ALEX_INTRO_1_SINGLE_1 = `Hello, I am Doctor Alex. I am an AI-powered virtual character designed to help you explore how clinical trials work so that you feel well-informed when determining whether taking part in one may be appropriate for you.`
 
-const ALEX_INTRO_1_COMBINED_1 = `However, having reliable information is only part of the process. What information is most helpful depends on your individual needs and experiences. After all, you know your own experiences better than anyone else.`
+const ALEX_INTRO_1_COMBINED_1 = `Now, the thing is, having reliable info is great, but what's most helpful really depends on what you need. After all, nobody knows your experiences better than you, and that's just as valuable as anything I can look up.`
 
-const ALEX_INTRO_1_COMBINED_2 = `In addition to providing information, my role is to help you express your needs and perspectives. Throughout our conversation, I will ask about your experiences and what is important to you so that I can identify and share information that is relevant to you.`
+const ALEX_INTRO_1_COMBINED_2 = `I'm also here to make sure your story is heard! Part of my role is also inspired by patient navigators, who work alongside people to voice their needs. During our chat, I'll ask about your experiences and perspectives so we can learn what's important to you -- and then, that'll help guide the info I find and share with you.`
 
-const ALEX_INTRO_1_COMBINED_3 = `Now that I have introduced myself, I would like to hear a little about you.`
+const ALEX_INTRO_1_COMBINED_3 = `Alright, I've talked a lot at this point, so now let's hear a bit about you!`
 
-const ALEX_INTRO_1_COMBINED_4 = `When you think back on your healthcare experiences, what kinds of things were important to you when making health-related decisions?`
+const ALEX_INTRO_1_COMBINED_4 = `When you think back on your healthcare experiences, what kinds of things were super important when making health-related decisions?`
 
-const ALEX_INTRO_1_COMBINED_5 = `Perhaps you can share things that helped you feel more certain, made decisions more difficult, or things you wish you had. Take your time and feel free to share whatever comes to mind.`
+const ALEX_INTRO_1_COMBINED_5 = `Maybe you can share things that helped you feel more sure, made it harder, or things you wish you'd had. Take your time in thinking about this -- whatever comes to mind is a great place to start!`
 
 const ALEX_INTRO_1_MULTIPLE_1 = `Hello, I am Doctor Alex, and this is Jordan. We are AI-powered virtual characters designed to help you explore how clinical trials work so that you feel well-informed when determining whether taking part in one may be appropriate for you.`
 
@@ -34,12 +34,13 @@ const JORDAN_INTRO_1_MULTIPLE_5 = `Maybe you can share things that helped you fe
 const JORDAN_OPENING_FILLER =
   "Gotcha! Let me make sure I'm getting this right by quickly saying that back to you."
 
-const ALEX_TOPIC_FILLER =
-  'Thank you for sharing those thoughts. Let me review the information available to me and identify a few topics that may be most relevant to your concerns.'
+const ALEX_TOPIC_FILLER = `Alright, thank you for sharing those thoughts. Based on what you shared and the information available to me, I have identified a few topics that you might find relevant.`
 
 const ALEX_TOPIC_SELECTION_INSTRUCTIONS =
   'You can keep these suggestions or change any of them using the options below. ' +
   "Once you're satisfied with your selections, click Continue to start exploring these topics."
+
+const ALEX_TOPIC_FILLER_SINGLE = `To help you get started, I'll review the information available to me and identify three topics that may be helpful for understanding clinical trial participation.`
 
 // --------------------------------------------------------------------------
 // Generate one intro function
@@ -189,21 +190,30 @@ async function generateAllIntros() {
 //   process.exitCode = 1
 // })
 
-async function generateCombinedIntros() {
-  const intros = [
-    ['ALEX_INTRO_1_COMBINED_1', ALEX_INTRO_1_COMBINED_1],
-    ['ALEX_INTRO_1_COMBINED_2', ALEX_INTRO_1_COMBINED_2],
-    ['ALEX_INTRO_1_COMBINED_3', ALEX_INTRO_1_COMBINED_3],
-    ['ALEX_INTRO_1_COMBINED_4', ALEX_INTRO_1_COMBINED_4],
-    ['ALEX_INTRO_1_COMBINED_5', ALEX_INTRO_1_COMBINED_5],
-  ]
+// async function generateCombinedIntros() {
+//   const intros = [
+//     ['ALEX_INTRO_1_COMBINED_1', ALEX_INTRO_1_COMBINED_1],
+//     ['ALEX_INTRO_1_COMBINED_2', ALEX_INTRO_1_COMBINED_2],
+//     ['ALEX_INTRO_1_COMBINED_3', ALEX_INTRO_1_COMBINED_3],
+//     ['ALEX_INTRO_1_COMBINED_4', ALEX_INTRO_1_COMBINED_4],
+//     ['ALEX_INTRO_1_COMBINED_5', ALEX_INTRO_1_COMBINED_5],
+//   ]
 
-  for (const [name, text] of intros) {
-    await generateOneIntro(name, text, 'doctor')
-  }
-}
+//   for (const [name, text] of intros) {
+//     await generateOneIntro(name, text, 'doctor')
+//   }
+// }
 
-generateCombinedIntros().catch((err) => {
+// generateCombinedIntros().catch((err) => {
+//   console.error('❌ Intro generation failed:', err)
+//   process.exitCode = 1
+// })
+
+generateOneIntro(
+  'ALEX_TOPIC_FILLER_SINGLE',
+  ALEX_TOPIC_FILLER_SINGLE,
+  'doctor',
+).catch((err) => {
   console.error('❌ Intro generation failed:', err)
   process.exitCode = 1
 })

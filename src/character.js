@@ -858,7 +858,40 @@ export async function speakWithLipsync(
 
 const STATIC_GESTURE_MAPS = {
   // Dr. Alex — Multiple Distributed introduction
-
+  '/intro-voices/doctor-audio-ALEX_INTRO_1_SINGLE_1.mp3': [
+    {
+      at: 0,
+      target: 'doctor',
+      gesture: 'handup',
+      dur: 1,
+      transition: 500,
+      reset: true,
+    },
+    {
+      at: 2.5,
+      target: 'doctor',
+      gesture: 'chest',
+      dur: 2,
+      transition: 500,
+      reset: true,
+    },
+    {
+      at: 5,
+      target: 'doctor',
+      gesture: 'talkopen',
+      dur: 1.5,
+      transition: 500,
+      reset: true,
+    },
+    {
+      at: 7.5,
+      target: 'doctor',
+      gesture: 'rightGesture',
+      dur: 3,
+      transition: 500,
+      reset: true,
+    },
+  ],
   '/intro-voices/doctor-audio-ALEX_INTRO_1_MULTIPLE_1.mp3': [
     {
       at: 0,
@@ -1108,6 +1141,20 @@ const STATIC_GESTURE_MAPS = {
   ],
 
   '/intro-voices/companion-audio-JORDAN_INTRO_1_MULTIPLE_5.mp3': [],
+}
+
+// Reuse Jordan's supportive intro gestures for Alex in Condition 2.
+for (let i = 1; i <= 5; i++) {
+  const jordanPath = `/intro-voices/companion-audio-JORDAN_INTRO_1_MULTIPLE_${i}.mp3`
+
+  const alexPath = `/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_${i}.mp3`
+
+  STATIC_GESTURE_MAPS[alexPath] = STATIC_GESTURE_MAPS[jordanPath]
+    .filter((cue) => cue.gesture !== 'lookLeft')
+    .map((cue) => ({
+      ...cue,
+      target: 'doctor',
+    }))
 }
 
 function normalizeWord(word) {

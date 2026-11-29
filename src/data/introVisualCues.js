@@ -58,12 +58,12 @@ export const INTRO_VISUAL_CUES = {
   '/intro-voices/doctor-audio-ALEX_INTRO_1_MULTIPLE_3.mp3': [
     {
       at: 10.5,
-      duration: 6,
+      duration: 5,
       icons: [faDatabase, faNotesMedical, faUserCheck],
       stagger: 0.5,
     },
     {
-      at: 18.5,
+      at: 17.5,
       duration: 3,
       icons: [faUser, faArrowRight, faFileCircleCheck],
       stagger: 0.3,
