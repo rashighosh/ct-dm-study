@@ -180,7 +180,7 @@ export default function SelectResources() {
 
       // 3. redirect to post-study survey
       const postSurveyUrl = new URL(
-        'https://ufl.qualtrics.com/jfe/form/SV_cDaUHMgdTcPpzoy',
+        'https://ufl.qualtrics.com/jfe/form/SV_5sA3z3hG835UXj0',
       )
 
       postSurveyUrl.searchParams.set('id', participantId)
