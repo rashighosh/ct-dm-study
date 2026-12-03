@@ -3071,6 +3071,12 @@ class TalkingHead {
           headRotateZ: [[-0.2, 0.2]],
         },
       },
+      subtleNod: {
+        dt: [400, 200, 400],
+        vs: {
+          headRotateX: [0.12, 0.12, 0],
+        },
+      },
       no: {
         dt: [
           [200, 500],
@@ -7853,8 +7859,10 @@ class TalkingHead {
       }
 
       if (em) {
-        // Look at the camera for 500 ms
-        this.lookAtCamera(500)
+        // Avoid sudden head reorientation during subtle nods
+        if (name !== 'subtleNod') {
+          this.lookAtCamera(500)
+        }
 
         // Create animation and tag as gesture
         const anim = this.animFactory(em)

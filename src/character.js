@@ -6,9 +6,9 @@ import { Group } from 'three'
 // Config
 // ============================================================
 
-// const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'http://127.0.0.1:8000'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
 
 let activeCompanionId = null
 
@@ -631,6 +631,7 @@ export async function playPreparedSpeech({
   gesture = null,
   onStart = null,
   onSubtitle = null,
+  gestureRole = null,
 }) {
   const { activeHead, text, timestamps, audioBuffer } = prepared
 
@@ -674,7 +675,11 @@ export async function playPreparedSpeech({
     }
   }
 
-  const { markers, mtimes } = createSpeechGestures(activeHead, audioBuffer)
+  const { markers, mtimes } = createSpeechGestures(
+    activeHead,
+    audioBuffer,
+    gestureRole,
+  )
 
   onStart?.()
 
@@ -712,18 +717,42 @@ export function speakText(text) {
   head?.speakText(text)
 }
 
-function createSpeechGestures(activeHead, audioBuffer) {
+const ROLE_GESTURE_PROFILES = {
+  doctor: {
+    gesturePool: ['rightGesture', 'leftGesture'],
+    gestureInterval: 4500,
+    minGestureSpacing: 2500,
+    gestureHold: 1200,
+  },
+
+  companion: {
+    gesturePool: ['talkopen', 'talkopen', 'rightGesture', 'leftGesture'],
+    gestureInterval: 2500,
+    minGestureSpacing: 1800,
+    gestureHold: 1200,
+  },
+}
+
+function createSpeechGestures(activeHead, audioBuffer, role = null) {
   const markers = []
   const mtimes = []
 
-  const gesturePool = ['talkopen', 'rightGesture']
+  const profile = ROLE_GESTURE_PROFILES[role] || {
+    gesturePool: ['talkopen', 'rightGesture'],
+    gestureInterval: 3500,
+    minGestureSpacing: 2000,
+    gestureHold: 1200,
+  }
+
+  const { gesturePool, gestureInterval, minGestureSpacing, gestureHold } =
+    profile
   const durationMs = audioBuffer.duration * 1000
 
   if (durationMs <= 2500) {
     return { markers, mtimes }
   }
 
-  const numberOfGestures = Math.max(1, Math.floor(durationMs / 3500))
+  const numberOfGestures = Math.max(1, Math.floor(durationMs / gestureInterval))
 
   const usedTimes = []
 
@@ -735,7 +764,9 @@ function createSpeechGestures(activeHead, audioBuffer) {
 
     const time = minTime + Math.random() * (maxTime - minTime)
 
-    const tooClose = usedTimes.some((used) => Math.abs(used - time) < 2000)
+    const tooClose = usedTimes.some(
+      (used) => Math.abs(used - time) < minGestureSpacing,
+    )
     if (tooClose) continue
 
     usedTimes.push(time)
@@ -743,7 +774,7 @@ function createSpeechGestures(activeHead, audioBuffer) {
     const gesture = gesturePool[Math.floor(Math.random() * gesturePool.length)]
 
     markers.push(() => {
-      activeHead.playGesture(gesture, 1.6, false, 1200)
+      activeHead.playGesture(gesture, 1.6, false, gestureHold)
     })
 
     mtimes.push(time)

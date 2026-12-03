@@ -8,6 +8,7 @@ import SelectTopics from './components/SelectTopics.jsx'
 import SelectResources from './components/SelectResources'
 import IntroWalkthrough from './components/IntroWalkthrough'
 import { CompanionPreviewPage } from './components/CompanionPreview'
+import { PilotCharacters } from './components/PilotCharacters'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/topics" element={<SelectTopics />} />
         <Route path="/resources" element={<SelectResources />} />
         <Route path="/companion-preview" element={<CompanionPreviewPage />} />
+        <Route path="/pilot-characters" element={<PilotCharacters />} />
       </Routes>
     </Suspense>
   </BrowserRouter>,
