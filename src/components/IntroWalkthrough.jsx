@@ -4,9 +4,7 @@ import '../css/IntroWalkthrough.css'
 import logo from '../assets/logo-transparent.png'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import alexImage from '../assets/character-images/alex.png'
-import jordan1Image from '../assets/character-images/jordan1.png'
 import jordan2Image from '../assets/character-images/jordan2.png'
-import jordan3Image from '../assets/character-images/jordan3.png'
 import jordan4Image from '../assets/character-images/jordan4.png'
 import {
   faCircleArrowLeft,
@@ -108,9 +106,7 @@ const INTRO_PAGES = {
 }
 
 const COMPANION_OPTIONS = [
-  { id: 'jordan1', image: jordan1Image },
   { id: 'jordan2', image: jordan2Image },
-  { id: 'jordan3', image: jordan3Image },
   { id: 'jordan4', image: jordan4Image },
 ]
 

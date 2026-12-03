@@ -296,8 +296,13 @@ export async function thumbsupDoctorQuick() {
 }
 
 export async function wave() {
-  head1.stopGesture(3000)
-  head1?.playGesture('handup')
+  head1?.stopGesture(0)
+  head1?.playGesture('handup', 3, false, 500)
+}
+
+export async function waveDoctor() {
+  head?.stopGesture(0)
+  head?.playGesture('handup', 3, false, 500)
 }
 
 export async function ready() {
@@ -521,6 +526,7 @@ export const gestures = {
   startSwiping,
   stopSwiping,
   wave,
+  waveDoctor,
   rightGesture,
   stopCompanionGesture,
   stopAlexGesture,

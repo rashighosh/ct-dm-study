@@ -47,35 +47,35 @@
     {
       "from": "Alex",
       "character": "doctor",
-      "text": "Now, the thing is, having reliable info is great, but what's most helpful really depends on what you need. After all, nobody knows your experiences better than you, and that's just as valuable as anything I can look up.",
+      "text": "However, having reliable information is only part of the process. Determining which information is most relevant depends on your individual needs and circumstances. Your own experiences and perspectives are therefore an important part of our conversation.",
       "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_1.mp3",
       "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_COMBINED_1.json"
     },
     {
       "from": "Alex",
       "character": "doctor",
-      "text": "I'm also here to make sure your story is heard! This part of my role is inspired by patient navigators, who work alongside people to voice their needs. During our chat, I'll ask about your experiences and perspectives so we can learn what's important to you -- and then, that'll help guide the info I find and share with you.",
+      "text": "Another part of my role is to help you express your individual needs and perspectives. This aspect of my role is inspired by patient navigators, who work alongside individuals to help them communicate their needs. Throughout our conversation, I will ask about your experiences and perspectives to better understand what matters to you and use that understanding to guide the information I provide.",
       "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_2.mp3",
       "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_COMBINED_2.json"
     },
     {
       "from": "Alex",
       "character": "doctor",
-      "text": "Alright, I've talked a lot at this point, so now let's hear a bit about you!",
+      "text": "Now that I've explained my role, I'd like to learn a little more about your experiences.",
       "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_3.mp3",
       "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_COMBINED_3.json"
     },
     {
       "from": "Alex",
       "character": "doctor",
-      "text": "When you think back on your healthcare experiences, what kinds of things were super important when making health-related decisions?",
+      "text": "When you reflect on your healthcare experiences, what factors have been particularly important to you when making health-related decisions?",
       "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_4.mp3",
       "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_COMBINED_4.json"
     },
     {
       "from": "Alex",
       "character": "doctor",
-      "text": "Maybe you can share things that helped you feel more sure, made it harder, or things you wish you'd had. Take your time in thinking about this -- whatever comes to mind is a great place to start!",
+      "text": "You may wish to consider what helped you feel more confident in your decisions, what made those decisions more difficult, or what additional support would have been helpful. Please take your time and share whatever comes to mind.",
       "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_5.mp3",
       "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_COMBINED_5.json"
     }

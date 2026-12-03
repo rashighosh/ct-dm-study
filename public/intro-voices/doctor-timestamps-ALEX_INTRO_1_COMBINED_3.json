@@ -1,82 +1,82 @@
 [
   {
-    "word": "Alright,",
+    "word": "Now",
     "start": 0,
-    "end": 0.222
+    "end": 0.2715
+  },
+  {
+    "word": "that",
+    "start": 0.2715,
+    "end": 0.543
   },
   {
     "word": "I've",
-    "start": 0.222,
-    "end": 0.444
+    "start": 0.543,
+    "end": 0.8145
   },
   {
-    "word": "talked",
-    "start": 0.444,
-    "end": 0.666
+    "word": "explained",
+    "start": 0.8145,
+    "end": 1.086
   },
   {
-    "word": "a",
-    "start": 0.666,
-    "end": 0.888
+    "word": "my",
+    "start": 1.086,
+    "end": 1.3575000000000002
   },
   {
-    "word": "lot",
-    "start": 0.888,
-    "end": 1.11
+    "word": "role,",
+    "start": 1.3575000000000002,
+    "end": 1.629
   },
   {
-    "word": "at",
-    "start": 1.11,
-    "end": 1.332
+    "word": "I'd",
+    "start": 1.629,
+    "end": 1.9005
   },
   {
-    "word": "this",
-    "start": 1.332,
-    "end": 1.554
+    "word": "like",
+    "start": 1.9005,
+    "end": 2.172
   },
   {
-    "word": "point,",
-    "start": 1.554,
-    "end": 1.776
+    "word": "to",
+    "start": 2.172,
+    "end": 2.4435000000000002
   },
   {
-    "word": "so",
-    "start": 1.776,
-    "end": 1.998
-  },
-  {
-    "word": "now",
-    "start": 1.998,
-    "end": 2.22
-  },
-  {
-    "word": "let's",
-    "start": 2.22,
-    "end": 2.442
-  },
-  {
-    "word": "hear",
-    "start": 2.442,
-    "end": 2.664
+    "word": "learn",
+    "start": 2.4435000000000002,
+    "end": 2.7150000000000003
   },
   {
     "word": "a",
-    "start": 2.664,
-    "end": 2.886
+    "start": 2.7150000000000003,
+    "end": 2.9865000000000004
   },
   {
-    "word": "bit",
-    "start": 2.886,
-    "end": 3.108
+    "word": "little",
+    "start": 2.9865000000000004,
+    "end": 3.258
+  },
+  {
+    "word": "more",
+    "start": 3.258,
+    "end": 3.5295
   },
   {
     "word": "about",
-    "start": 3.108,
-    "end": 3.33
+    "start": 3.5295,
+    "end": 3.801
   },
   {
-    "word": "you!",
-    "start": 3.33,
-    "end": 3.552
+    "word": "your",
+    "start": 3.801,
+    "end": 4.072500000000001
+  },
+  {
+    "word": "experiences.",
+    "start": 4.072500000000001,
+    "end": 4.344
   }
 ]

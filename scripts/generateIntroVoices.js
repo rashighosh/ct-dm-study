@@ -5,15 +5,15 @@ const BASE_URL = 'http://127.0.0.1:8000'
 
 const ALEX_INTRO_1_SINGLE_1 = `Hello, I am Doctor Alex. I am an AI-powered virtual character designed to help you explore how clinical trials work so that you feel well-informed when determining whether taking part in one may be appropriate for you.`
 
-const ALEX_INTRO_1_COMBINED_1 = `Now, the thing is, having reliable info is great, but what's most helpful really depends on what you need. After all, nobody knows your experiences better than you, and that's just as valuable as anything I can look up.`
+const ALEX_INTRO_1_COMBINED_1 = `However, having reliable information is only part of the process. Determining which information is most relevant depends on your individual needs and circumstances. Your own experiences and perspectives are therefore an important part of our conversation.`
 
-const ALEX_INTRO_1_COMBINED_2 = `I'm also here to make sure your story is heard! Part of my role is also inspired by patient navigators, who work alongside people to voice their needs. During our chat, I'll ask about your experiences and perspectives so we can learn what's important to you -- and then, that'll help guide the info I find and share with you.`
+const ALEX_INTRO_1_COMBINED_2 = `Another part of my role is to help you express your individual needs and perspectives. This aspect of my role is inspired by patient navigators, who work alongside individuals to help them communicate their needs. Throughout our conversation, I will ask about your experiences and perspectives to better understand what matters to you and use that understanding to guide the information I provide.`
 
-const ALEX_INTRO_1_COMBINED_3 = `Alright, I've talked a lot at this point, so now let's hear a bit about you!`
+const ALEX_INTRO_1_COMBINED_3 = `Now that I've explained my role, I'd like to learn a little more about your experiences.`
 
-const ALEX_INTRO_1_COMBINED_4 = `When you think back on your healthcare experiences, what kinds of things were super important when making health-related decisions?`
+const ALEX_INTRO_1_COMBINED_4 = `When you reflect on your healthcare experiences, what factors have been particularly important to you when making health-related decisions?`
 
-const ALEX_INTRO_1_COMBINED_5 = `Maybe you can share things that helped you feel more sure, made it harder, or things you wish you'd had. Take your time in thinking about this -- whatever comes to mind is a great place to start!`
+const ALEX_INTRO_1_COMBINED_5 = `You may wish to consider what helped you feel more confident in your decisions, what made those decisions more difficult, or what additional support would have been helpful. Please take your time and share whatever comes to mind.`
 
 const ALEX_INTRO_1_MULTIPLE_1 = `Hello, I am Doctor Alex, and this is Jordan. We are AI-powered virtual characters designed to help you explore how clinical trials work so that you feel well-informed when determining whether taking part in one may be appropriate for you.`
 
@@ -209,11 +209,21 @@ async function generateAllIntros() {
 //   process.exitCode = 1
 // })
 
-generateOneIntro(
-  'ALEX_TOPIC_FILLER_SINGLE',
-  ALEX_TOPIC_FILLER_SINGLE,
-  'doctor',
-).catch((err) => {
+async function generateCombinedIntros() {
+  const intros = [
+    ['ALEX_INTRO_1_COMBINED_1', ALEX_INTRO_1_COMBINED_1],
+    ['ALEX_INTRO_1_COMBINED_2', ALEX_INTRO_1_COMBINED_2],
+    ['ALEX_INTRO_1_COMBINED_3', ALEX_INTRO_1_COMBINED_3],
+    ['ALEX_INTRO_1_COMBINED_4', ALEX_INTRO_1_COMBINED_4],
+    ['ALEX_INTRO_1_COMBINED_5', ALEX_INTRO_1_COMBINED_5],
+  ]
+
+  for (const [name, text] of intros) {
+    await generateOneIntro(name, text, 'doctor')
+  }
+}
+
+generateCombinedIntros().catch((err) => {
   console.error('❌ Intro generation failed:', err)
   process.exitCode = 1
 })

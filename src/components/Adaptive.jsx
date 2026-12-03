@@ -32,9 +32,9 @@ import introSequences from '../data/introSequences.json'
 import SwipingCards from './SwipingCards'
 import { INTRO_VISUAL_CUES } from '../data/introVisualCues'
 
-// const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'http://127.0.0.1:8000'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
 
 const CONDITION_SINGLE_INFO = 1
 const CONDITION_SINGLE_COMBINED = 2
@@ -48,6 +48,9 @@ const CONDITION_NAMES = {
 
 const JORDAN_OPENING_FILLER =
   "Gotcha! Let me make sure I'm getting this right by quickly saying that back to you."
+
+const ALEX_OPENING_FILLER =
+  "Let me briefly summarize what you've shared to ensure I've understood correctly."
 
 const ALEX_TOPIC_FILLER = `Alright, thank you for sharing those thoughts. Based on what you shared and the information available to me, I have identified a few topics that you might find relevant.`
 
@@ -230,6 +233,7 @@ export default function MainInteraction() {
   const [starting, setStarting] = useState(false)
   const [showThinkingBubble, setShowThinkingBubble] = useState(false)
   const [finishing, setFinishing] = useState(false)
+  const [showFinishLoader, setShowFinishLoader] = useState(false)
   const [showResourceChoice, setShowResourceChoice] = useState(false)
   const [showResourceOption, setShowResourceOption] = useState(false)
   const [showDiscussionOption, setShowDiscussionOption] = useState(false)
@@ -1378,7 +1382,7 @@ export default function MainInteraction() {
       // Alex invites the participant to explore additional resources.
       // Alex concludes the conversation and introduces resources.
       const alexClosingInvitation =
-        "Alright, we've now explored all three of your selected topics. " +
+        'We have now explored all three of your selected topics. ' +
         'Our conversation today is just one step in understanding clinical trial participation. ' +
         'I realize that you may have additional questions or areas you wish to learn more about. ' +
         'Based on our conversation, I have identified a few credible resources that may be relevant to you. ' +
@@ -1421,14 +1425,16 @@ export default function MainInteraction() {
         if (result) {
           const { data } = result
 
-          const jordanClosingInvitation =
-            "And you know, sometimes it's helpful to have a few questions in mind so you know what to look into next. " +
-            (isSingleAgent
-              ? 'Thinking back on some of the things you shared with me today, '
-              : 'Thinking back on some of the things you shared with us today, ') +
-            "I've come up with a few questions that might be helpful for you personally. " +
-            'You could look into them on your own or even talk them through with a friend, a family member, or your healthcare provider. ' +
-            "Feel free to check these out too if you're curious!"
+          const jordanClosingInvitation = isSingleAgent
+            ? 'Having a few questions in mind can also help guide your future conversations and information seeking. ' +
+              "Based on what you've shared with me today, I've prepared a few questions that may be relevant to you. " +
+              'You may wish to explore these independently or discuss them with a friend, family member, or healthcare provider. ' +
+              "You're welcome to review these questions as well."
+            : "And you know, sometimes it's helpful to have a few questions in mind so you know what to look into next. " +
+              'Thinking back on some of the things you shared with us today, ' +
+              "I've come up with a few questions that might be helpful for you personally. " +
+              'You could look into them on your own or even talk them through with a friend, a family member, or your healthcare provider. ' +
+              "Feel free to check these out too if you're curious!"
 
           // Store the personalized discussion questions.
           setDiscussionQuestions(data.discussion_questions ?? [])
@@ -1994,7 +2000,9 @@ export default function MainInteraction() {
 
     // Find the generated opening summary following the filler.
     const fillerIndex = updatedMessages.findIndex(
-      (message) => message.text === JORDAN_OPENING_FILLER,
+      (message) =>
+        message.text === JORDAN_OPENING_FILLER ||
+        message.text === ALEX_OPENING_FILLER,
     )
 
     const openingSummary =
@@ -2084,7 +2092,7 @@ export default function MainInteraction() {
 
         const fillerMessage = {
           from: isCombined ? 'Alex' : 'Jordan',
-          text: JORDAN_OPENING_FILLER,
+          text: isCombined ? ALEX_OPENING_FILLER : JORDAN_OPENING_FILLER,
         }
 
         // Record the scripted dialogue in the transcript.
@@ -2137,7 +2145,7 @@ export default function MainInteraction() {
           playGesture('stopAlexGesture')
 
           await speakWithHighlight(
-            JORDAN_OPENING_FILLER,
+            ALEX_OPENING_FILLER,
             fillerSpeaker,
             fillerSubtitle,
           )
@@ -2210,7 +2218,7 @@ export default function MainInteraction() {
 
         // Scripted follow-up
         const followUp = isCombined
-          ? `Did I get that right? Is there anything else you’d like to add before I suggest some topics based on what you’ve shared?`
+          ? `Have I understood that properly? Is there anything else you would like to add before I suggest some topics based on what you have shared?`
           : `Did I get that right? Anything else you’d like to add before we see what topics Doctor Alex suggests based on what you’ve shared?`
 
         setMessages((previous) => [
@@ -2946,6 +2954,19 @@ export default function MainInteraction() {
     try {
       setFinishing(true)
 
+      // Farewell gestures
+      playGesture('waveDoctor')
+
+      if (!isSingleAgent) {
+        setTimeout(() => {
+          playGesture('wave')
+        }, 500)
+      }
+
+      // Allow the characters to finish their farewell gestures
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      setShowFinishLoader(true)
+
       // Wait for any pending transcript saves to finish
       await transcriptLoggingQueueRef.current
 
@@ -3048,6 +3069,7 @@ export default function MainInteraction() {
       window.location.href = postSurveyUrl.toString()
     } catch (error) {
       console.error('Could not finish conversation:', error)
+      setShowFinishLoader(false)
       setFinishing(false)
     }
   }
@@ -3316,6 +3338,7 @@ export default function MainInteraction() {
               {started && (
                 <div
                   className={`scene-loading-overlay ${
+                    showFinishLoader ||
                     showSceneLoading ||
                     responseStatus === 'Preparing next topic' ||
                     responseStatus === 'Finishing topics' ||
@@ -3330,7 +3353,11 @@ export default function MainInteraction() {
                       <span>.</span>
                       <span>.</span>
                     </span>
-                    <span>{responseStatus || 'Getting ready'}</span>
+                    <span>
+                      {showFinishLoader
+                        ? 'Preparing your post-survey'
+                        : responseStatus || 'Getting ready'}
+                    </span>
                   </div>
                 </div>
               )}
