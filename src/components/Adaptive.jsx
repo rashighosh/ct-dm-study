@@ -32,18 +32,20 @@ import introSequences from '../data/introSequences.json'
 import SwipingCards from './SwipingCards'
 import { INTRO_VISUAL_CUES } from '../data/introVisualCues'
 
-// const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'http://127.0.0.1:8000'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
 
-const CONDITION_SINGLE_INFO = 1
-const CONDITION_SINGLE_COMBINED = 2
+const CONDITION_BASELINE = 0
+const CONDITION_SINGLE_CONSISTENT = 1
+const CONDITION_SINGLE_ADAPTIVE = 2
 const CONDITION_MULTIPLE = 3
 
 const CONDITION_NAMES = {
-  1: 'Single Info Only',
-  2: 'Single Combined',
-  3: 'Multiple',
+  0: 'Baseline',
+  1: 'Single Consistent',
+  2: 'Single Adaptive',
+  3: 'Multiple Distributed',
 }
 
 const JORDAN_OPENING_FILLER =
@@ -160,9 +162,16 @@ export default function MainInteraction() {
     )
   }
 
-  const isSingleAgent =
-    condition === CONDITION_SINGLE_INFO ||
-    condition === CONDITION_SINGLE_COMBINED
+  const isSingleAgent = condition !== CONDITION_MULTIPLE
+
+  const hasSupport = condition !== CONDITION_BASELINE
+
+  const isSingleWithSupport =
+    condition === CONDITION_SINGLE_CONSISTENT ||
+    condition === CONDITION_SINGLE_ADAPTIVE
+
+  const usesCasualSupport =
+    condition === CONDITION_SINGLE_ADAPTIVE || condition === CONDITION_MULTIPLE
 
   const conversationalSpeaker =
     condition === CONDITION_MULTIPLE ? 'Jordan' : 'Alex'
@@ -380,7 +389,7 @@ export default function MainInteraction() {
           : session.showDeliveryChoice ||
               session.showResourceChoice ||
               session.showTopicSelection ||
-              (condition === CONDITION_SINGLE_INFO
+              (condition === CONDITION_BASELINE
                 ? restoredTopicState?.phase === 'topics'
                 : session.introDone === true || restoredIntroIndex >= 7),
       )
@@ -847,9 +856,11 @@ export default function MainInteraction() {
             playIntroVisualCues(intro)
             // Reveal the chat panel during Alex's opening question.
             if (
-              condition === CONDITION_SINGLE_COMBINED &&
-              intro.audio ===
-                '/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_4.mp3'
+              isSingleWithSupport &&
+              (intro.audio ===
+                '/intro-voices/doctor-audio-ALEX_INTRO_1_COMBINED_4.mp3' ||
+                intro.audio ===
+                  '/intro-voices/doctor-audio-ALEX_INTRO_1_ADAPTIVE_4.mp3')
             ) {
               setShowChatInput(true)
             }
@@ -923,7 +934,7 @@ export default function MainInteraction() {
     if (conversationStartedRef.current) return
 
     const needsInfoOnlyTopicPreparation =
-      condition === CONDITION_SINGLE_INFO &&
+      condition === CONDITION_BASELINE &&
       introDone &&
       !showTopicSelection &&
       !topicState &&
@@ -932,7 +943,7 @@ export default function MainInteraction() {
       !showSurveyButton
 
     const needsInfoOnlyTopicIntro =
-      condition === CONDITION_SINGLE_INFO &&
+      condition === CONDITION_BASELINE &&
       introDone &&
       topicState?.phase === 'topics' &&
       completedAlexIntroTopic !== topicState.current_topic_index
@@ -988,7 +999,7 @@ export default function MainInteraction() {
         }
 
         // Condition 1: Resume the active topic or prepare topic selection.
-        if (condition === CONDITION_SINGLE_INFO) {
+        if (condition === CONDITION_BASELINE) {
           if (needsInfoOnlyTopicIntro) {
             await handleStartAlexTopic(
               true,
@@ -1220,7 +1231,7 @@ export default function MainInteraction() {
 
       // Condition 1 begins directly with factual information.
       // Condition 3 begins with needs elicitation.
-      if (condition === CONDITION_SINGLE_INFO) {
+      if (condition === CONDITION_BASELINE) {
         await handleStartAlexTopic(true, null, data.current_topic_index)
       } else {
         const openingResponse = await fetch(`${BASE_URL}/study/topic-opening`, {
@@ -1335,7 +1346,7 @@ export default function MainInteraction() {
 
       // Prepare Jordan's closing response while Alex speaks.
       const jordanClosingPromise =
-        condition !== CONDITION_SINGLE_INFO
+        condition !== CONDITION_BASELINE
           ? fetch(`${BASE_URL}/study/jordan-closing`, {
               method: 'POST',
               headers: {
@@ -1410,7 +1421,7 @@ export default function MainInteraction() {
 
       setAlexSubtitle('')
 
-      if (condition === CONDITION_SINGLE_INFO) {
+      if (condition === CONDITION_BASELINE) {
         setShowClosingInstructions(true)
       }
 
@@ -1425,13 +1436,13 @@ export default function MainInteraction() {
         if (result) {
           const { data } = result
 
-          const jordanClosingInvitation = isSingleAgent
+          const jordanClosingInvitation = !usesCasualSupport
             ? 'Having a few questions in mind can also help guide your future conversations and information seeking. ' +
               "Based on what you've shared with me today, I've prepared a few questions that may be relevant to you. " +
               'You may wish to explore these independently or discuss them with a friend, family member, or healthcare provider. ' +
               "You're welcome to review these questions as well."
             : "And you know, sometimes it's helpful to have a few questions in mind so you know what to look into next. " +
-              'Thinking back on some of the things you shared with us today, ' +
+              `Thinking back on some of the things you shared with ${isSingleAgent ? 'me' : 'us'} today, ` +
               "I've come up with a few questions that might be helpful for you personally. " +
               'You could look into them on your own or even talk them through with a friend, a family member, or your healthcare provider. ' +
               "Feel free to check these out too if you're curious!"
@@ -1580,10 +1591,11 @@ export default function MainInteraction() {
   async function handleNextTopic() {
     if (isResponding || !topicState || topicState.conversation_complete) return
 
-    // Shared study flow — all three conditions
+    // Shared study flow — all four conditions
     if (
-      condition === CONDITION_SINGLE_INFO ||
-      condition === CONDITION_SINGLE_COMBINED ||
+      condition === CONDITION_BASELINE ||
+      condition === CONDITION_SINGLE_CONSISTENT ||
+      condition === CONDITION_SINGLE_ADAPTIVE ||
       condition === CONDITION_MULTIPLE
     ) {
       setIsResponding(true)
@@ -1644,7 +1656,7 @@ export default function MainInteraction() {
         }
 
         // Condition 1: Proceed directly to factual information.
-        if (condition === CONDITION_SINGLE_INFO) {
+        if (condition === CONDITION_BASELINE) {
           await handleStartAlexTopic(true, null, data.current_topic_index)
           return
         }
@@ -1711,12 +1723,12 @@ export default function MainInteraction() {
   async function startTopicPreparation(conversationHistory) {
     setIsResponding(true)
     setResponseStatus('Preparing topics')
-    if (condition !== CONDITION_SINGLE_INFO) {
+    if (condition !== CONDITION_BASELINE) {
       playGesture('thinkingDoctor')
     }
 
     try {
-      const isInfoOnly = condition === CONDITION_SINGLE_INFO
+      const isInfoOnly = condition === CONDITION_BASELINE
 
       const alexFillerMessage = {
         from: 'Alex',
@@ -1735,7 +1747,7 @@ export default function MainInteraction() {
       // Start selecting the three topics in the background
       // while Alex delivers his scripted transition.
       const topicEndpoint =
-        condition === CONDITION_SINGLE_INFO
+        condition === CONDITION_BASELINE
           ? '/study/initialize-info-only'
           : '/study/prepare-topics'
 
@@ -2045,12 +2057,7 @@ export default function MainInteraction() {
     if (!trimmed || isResponding) return
 
     // After the opening response, another message moves to the next stage
-    if (
-      (condition === CONDITION_SINGLE_COMBINED ||
-        condition === CONDITION_MULTIPLE) &&
-      openingResponseDone &&
-      !openingComplete
-    ) {
+    if (hasSupport && openingResponseDone && !openingComplete) {
       handleOpeningContinue(trimmed)
       return
     }
@@ -2083,16 +2090,12 @@ export default function MainInteraction() {
 
     try {
       // Opening needs elicitation — only the first user message
-      if (
-        (condition === CONDITION_SINGLE_COMBINED ||
-          condition === CONDITION_MULTIPLE) &&
-        !openingResponseDone
-      ) {
-        const isCombined = condition === CONDITION_SINGLE_COMBINED
+      if (hasSupport && !openingResponseDone) {
+        const isCombined = isSingleWithSupport
 
         const fillerMessage = {
-          from: isCombined ? 'Alex' : 'Jordan',
-          text: isCombined ? ALEX_OPENING_FILLER : JORDAN_OPENING_FILLER,
+          from: conversationalSpeaker,
+          text: usesCasualSupport ? JORDAN_OPENING_FILLER : ALEX_OPENING_FILLER,
         }
 
         // Record the scripted dialogue in the transcript.
@@ -2145,7 +2148,7 @@ export default function MainInteraction() {
           playGesture('stopAlexGesture')
 
           await speakWithHighlight(
-            ALEX_OPENING_FILLER,
+            fillerMessage.text,
             fillerSpeaker,
             fillerSubtitle,
           )
@@ -2217,9 +2220,12 @@ export default function MainInteraction() {
         setSubtitle('')
 
         // Scripted follow-up
-        const followUp = isCombined
-          ? `Have I understood that properly? Is there anything else you would like to add before I suggest some topics based on what you have shared?`
-          : `Did I get that right? Anything else you’d like to add before we see what topics Doctor Alex suggests based on what you’ve shared?`
+        const followUp =
+          condition === CONDITION_SINGLE_CONSISTENT
+            ? `Have I understood that properly? Is there anything else you would like to add before I suggest some topics based on what you have shared?`
+            : condition === CONDITION_SINGLE_ADAPTIVE
+              ? `Did I get that right? Anything else you’d like to add before I suggest some topics based on what you’ve shared?`
+              : `Did I get that right? Anything else you’d like to add before we see what topics Doctor Alex suggests based on what you’ve shared?`
 
         setMessages((previous) => [
           ...previous,
@@ -2246,7 +2252,7 @@ export default function MainInteraction() {
       if (
         topicState?.phase === 'topics' &&
         ((condition === CONDITION_MULTIPLE && focusedCharacter === 'Jordan') ||
-          (condition === CONDITION_SINGLE_COMBINED && awaitingTopicElaboration))
+          (isSingleWithSupport && awaitingTopicElaboration))
       ) {
         const response = await fetch(`${BASE_URL}/study/jordan-topic-turn`, {
           method: 'POST',
@@ -2284,7 +2290,7 @@ export default function MainInteraction() {
 
         setShowThinkingBubble(false)
 
-        if (condition === CONDITION_SINGLE_COMBINED) {
+        if (isSingleWithSupport) {
           await speakWithHighlight(data.jordan_reply, 'doctor', setAlexSubtitle)
 
           setAlexSubtitle('')
@@ -2341,9 +2347,8 @@ export default function MainInteraction() {
       // Shared study flow — Alex's ongoing factual conversation
       if (
         topicState?.phase === 'topics' &&
-        (condition === CONDITION_SINGLE_INFO ||
-          (condition === CONDITION_SINGLE_COMBINED &&
-            !awaitingTopicElaboration) ||
+        (condition === CONDITION_BASELINE ||
+          (isSingleWithSupport && !awaitingTopicElaboration) ||
           (condition === CONDITION_MULTIPLE && focusedCharacter === 'Alex'))
       ) {
         playGesture('thinkingDoctor')
@@ -2778,7 +2783,7 @@ export default function MainInteraction() {
               body: JSON.stringify({
                 participant_id: participantId,
                 recommended_resources:
-                  condition === CONDITION_SINGLE_INFO
+                  condition === CONDITION_BASELINE
                     ? [{ status: 'viewed_resources' }]
                     : (data.resource_explanations ?? []),
               }),
@@ -2828,7 +2833,7 @@ export default function MainInteraction() {
           'to continue to the post-survey.'
 
         const reply =
-          condition === CONDITION_SINGLE_INFO
+          condition === CONDITION_BASELINE
             ? [resourceInstructions, closingInstructions].join(' ')
             : [
                 resourceInstructions,
@@ -2846,7 +2851,7 @@ export default function MainInteraction() {
         setSubtitle('')
         setShowSurveyButton(true)
 
-        if (condition !== CONDITION_SINGLE_INFO) {
+        if (condition !== CONDITION_BASELINE) {
           setShowQuestions(true)
         }
       } catch (error) {
@@ -3417,7 +3422,7 @@ export default function MainInteraction() {
                       </div>
                     )}
 
-                  {condition === CONDITION_SINGLE_COMBINED &&
+                  {isSingleWithSupport &&
                     showDiscussionQuestions &&
                     discussionQuestions.length > 0 && (
                       <div className="closing-materials closing-materials-jordan">
@@ -3479,7 +3484,7 @@ export default function MainInteraction() {
                     <div className="character-subtitle character-subtitle-alex">
                       <div
                         className={`subtitle-name-pill subtitle-name-pill-alex ${
-                          condition === CONDITION_SINGLE_COMBINED
+                          isSingleWithSupport
                             ? 'subtitle-name-pill-combined'
                             : ''
                         }`}
@@ -3501,8 +3506,7 @@ export default function MainInteraction() {
                   highlightCurrentTopic={highlightCurrentTopic}
                 />
               )}
-              {(condition === CONDITION_SINGLE_COMBINED ||
-                condition === CONDITION_MULTIPLE) && (
+              {hasSupport && (
                 <div
                   className={`questions-drawer ${
                     showQuestions ? 'questions-drawer-open' : ''
@@ -3824,7 +3828,7 @@ export default function MainInteraction() {
                     <p
                       className={`closing-instructions ${showClosingInstructions ? 'revealed' : ''}`}
                     >
-                      {condition === CONDITION_SINGLE_INFO
+                      {condition === CONDITION_BASELINE
                         ? 'You can choose to view the resources or continue without viewing them.'
                         : 'You can select either option, both, or continue without viewing them.'}
                     </p>
@@ -3862,7 +3866,7 @@ export default function MainInteraction() {
                           Prepared by <b>Doctor Alex</b>
                         </small>
                       </button>
-                      {condition !== CONDITION_SINGLE_INFO && (
+                      {condition !== CONDITION_BASELINE && (
                         <button
                           type="button"
                           disabled={
@@ -4009,10 +4013,7 @@ export default function MainInteraction() {
                     isResponding={isResponding}
                     awaitingTopicElaboration={awaitingTopicElaboration}
                     isOpening={
-                      (condition === CONDITION_SINGLE_COMBINED ||
-                        condition === CONDITION_MULTIPLE) &&
-                      !openingResponseDone &&
-                      !openingComplete
+                      hasSupport && !openingResponseDone && !openingComplete
                     }
                   />
 

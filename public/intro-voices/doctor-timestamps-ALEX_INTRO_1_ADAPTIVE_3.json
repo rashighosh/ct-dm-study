@@ -1,0 +1,82 @@
+[
+  {
+    "word": "Alright,",
+    "start": 0,
+    "end": 0.222
+  },
+  {
+    "word": "I've",
+    "start": 0.222,
+    "end": 0.444
+  },
+  {
+    "word": "talked",
+    "start": 0.444,
+    "end": 0.666
+  },
+  {
+    "word": "a",
+    "start": 0.666,
+    "end": 0.888
+  },
+  {
+    "word": "lot",
+    "start": 0.888,
+    "end": 1.11
+  },
+  {
+    "word": "at",
+    "start": 1.11,
+    "end": 1.332
+  },
+  {
+    "word": "this",
+    "start": 1.332,
+    "end": 1.554
+  },
+  {
+    "word": "point,",
+    "start": 1.554,
+    "end": 1.776
+  },
+  {
+    "word": "so",
+    "start": 1.776,
+    "end": 1.998
+  },
+  {
+    "word": "now",
+    "start": 1.998,
+    "end": 2.22
+  },
+  {
+    "word": "let's",
+    "start": 2.22,
+    "end": 2.442
+  },
+  {
+    "word": "hear",
+    "start": 2.442,
+    "end": 2.664
+  },
+  {
+    "word": "a",
+    "start": 2.664,
+    "end": 2.886
+  },
+  {
+    "word": "bit",
+    "start": 2.886,
+    "end": 3.108
+  },
+  {
+    "word": "about",
+    "start": 3.108,
+    "end": 3.33
+  },
+  {
+    "word": "you!",
+    "start": 3.33,
+    "end": 3.552
+  }
+]

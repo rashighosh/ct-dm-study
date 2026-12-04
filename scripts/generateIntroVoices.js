@@ -15,6 +15,16 @@ const ALEX_INTRO_1_COMBINED_4 = `When you reflect on your healthcare experiences
 
 const ALEX_INTRO_1_COMBINED_5 = `You may wish to consider what helped you feel more confident in your decisions, what made those decisions more difficult, or what additional support would have been helpful. Please take your time and share whatever comes to mind.`
 
+const ALEX_INTRO_1_ADAPTIVE_1 = `Now, the thing is, having reliable info is great, but what's most helpful really depends on what you need. After all, nobody knows your experiences better than you, and that's just as valuable as anything I can look up.`
+
+const ALEX_INTRO_1_ADAPTIVE_2 = `That's another part of my role! I'm also here to make sure your story is heard. This part of my role is inspired by patient navigators, who work alongside people to voice their needs. During our chat, I'll ask about your experiences and perspectives so we can learn what's important to you -- and then, that'll help guide the info that I find and share with you.`
+
+const ALEX_INTRO_1_ADAPTIVE_3 = `Alright, I've talked a lot at this point, so now let's hear a bit about you!`
+
+const ALEX_INTRO_1_ADAPTIVE_4 = `When you think back on your healthcare experiences, what kinds of things were super important when making health-related decisions?`
+
+const ALEX_INTRO_1_ADAPTIVE_5 = `Maybe you can share things that helped you feel more sure, made it harder, or things you wish you'd had. Take your time in thinking about this -- whatever comes to mind is a great place to start!`
+
 const ALEX_INTRO_1_MULTIPLE_1 = `Hello, I am Doctor Alex, and this is Jordan. We are AI-powered virtual characters designed to help you explore how clinical trials work so that you feel well-informed when determining whether taking part in one may be appropriate for you.`
 
 const ALEX_INTRO_1_MULTIPLE_2 = `When considering a clinical trial, it is important to have accurate and reliable information. However, the amount of information available can be substantial, and it is not always clear which sources to consult or how to interpret what you find.`
@@ -209,13 +219,13 @@ async function generateAllIntros() {
 //   process.exitCode = 1
 // })
 
-async function generateCombinedIntros() {
+async function generateAdaptiveIntros() {
   const intros = [
-    ['ALEX_INTRO_1_COMBINED_1', ALEX_INTRO_1_COMBINED_1],
-    ['ALEX_INTRO_1_COMBINED_2', ALEX_INTRO_1_COMBINED_2],
-    ['ALEX_INTRO_1_COMBINED_3', ALEX_INTRO_1_COMBINED_3],
-    ['ALEX_INTRO_1_COMBINED_4', ALEX_INTRO_1_COMBINED_4],
-    ['ALEX_INTRO_1_COMBINED_5', ALEX_INTRO_1_COMBINED_5],
+    ['ALEX_INTRO_1_ADAPTIVE_1', ALEX_INTRO_1_ADAPTIVE_1],
+    ['ALEX_INTRO_1_ADAPTIVE_2', ALEX_INTRO_1_ADAPTIVE_2],
+    ['ALEX_INTRO_1_ADAPTIVE_3', ALEX_INTRO_1_ADAPTIVE_3],
+    ['ALEX_INTRO_1_ADAPTIVE_4', ALEX_INTRO_1_ADAPTIVE_4],
+    ['ALEX_INTRO_1_ADAPTIVE_5', ALEX_INTRO_1_ADAPTIVE_5],
   ]
 
   for (const [name, text] of intros) {
@@ -223,7 +233,7 @@ async function generateCombinedIntros() {
   }
 }
 
-generateCombinedIntros().catch((err) => {
+generateAdaptiveIntros().catch((err) => {
   console.error('❌ Intro generation failed:', err)
   process.exitCode = 1
 })

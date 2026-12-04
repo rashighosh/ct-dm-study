@@ -1,5 +1,5 @@
 {
-  "1": [
+  "0": [
     {
       "from": "Alex",
       "character": "doctor",
@@ -22,7 +22,7 @@
       "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_MULTIPLE_3.json"
     }
   ],
-  "2": [
+  "1": [
     {
       "from": "Alex",
       "character": "doctor",
@@ -80,7 +80,64 @@
       "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_COMBINED_5.json"
     }
   ],
-
+  "2": [
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "Hello, I am Doctor Alex. I am an AI-powered virtual character designed to help you explore how clinical trials work so that you feel well-informed when determining whether taking part in one may be appropriate for you.",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_SINGLE_1.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_SINGLE_1.json"
+    },
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "When considering a clinical trial, it is important to have accurate and reliable information. However, the amount of information available can be substantial, and it is not always clear which sources to consult or how to interpret what you find.",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_MULTIPLE_2.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_MULTIPLE_2.json"
+    },
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "Hence, my goal is to assist you in navigating that information. My role is inspired by that of a healthcare provider who provides patients with medical information. I draw from a collection of trusted medical sources, such as the National Cancer Institute, curated specifically for this website. Using these sources, I provide clear, evidence-based answers to address your information needs.",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_MULTIPLE_3.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_MULTIPLE_3.json"
+    },
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "Now, the thing is, having reliable info is great, but what's most helpful really depends on what you need. After all, nobody knows your experiences better than you, and that's just as valuable as anything I can look up.",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_ADAPTIVE_1.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_ADAPTIVE_1.json"
+    },
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "That's another part of my role! I'm also here to make sure your story is heard. This part of my role is inspired by patient navigators, who work alongside people to voice their needs. During our chat, I'll ask about your experiences and perspectives so we can learn what's important to you -- and then, that'll help guide the info that I find and share with you.",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_ADAPTIVE_2.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_ADAPTIVE_2.json"
+    },
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "Alright, I've talked a lot at this point, so now let's hear a bit about you!",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_ADAPTIVE_3.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_ADAPTIVE_3.json"
+    },
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "When you think back on your healthcare experiences, what kinds of things were super important when making health-related decisions?",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_ADAPTIVE_4.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_ADAPTIVE_4.json"
+    },
+    {
+      "from": "Alex",
+      "character": "doctor",
+      "text": "Maybe you can share things that helped you feel more sure, made it harder, or things you wish you'd had. Take your time in thinking about this -- whatever comes to mind is a great place to start!",
+      "audio": "/intro-voices/doctor-audio-ALEX_INTRO_1_ADAPTIVE_5.mp3",
+      "timestamps": "/intro-voices/doctor-timestamps-ALEX_INTRO_1_ADAPTIVE_5.json"
+    }
+  ],
   "3": [
     {
       "from": "Alex",

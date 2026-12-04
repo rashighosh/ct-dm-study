@@ -16,15 +16,15 @@ const BASE_URL = 'http://127.0.0.1:8000'
 //   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
 
 const CONDITION_NAMES = {
-  1: 'Single Info Only',
-  2: 'Single Combined',
-  3: 'Multiple',
+  0: 'Baseline',
+  1: 'Single Consistent',
+  2: 'Single Adaptive',
+  3: 'Multiple Distributed',
 }
 
 const INTRO_PAGES = {
-  // CONDITION 1 — Baseline (Information Only)
-  // CONDITION 1 — Baseline (Information Only)
-  1: [
+  // CONDITION 0 — Baseline (Information Only)
+  0: [
     {
       title: 'Understanding Clinical Trial Participation',
       description:
@@ -48,8 +48,8 @@ const INTRO_PAGES = {
     },
   ],
 
-  // CONDITION 2 — Single Combined
-  2: [
+  // CONDITION 1 — Single Consistent
+  1: [
     {
       title: 'Information that Matters to You',
       description:
@@ -104,6 +104,9 @@ const INTRO_PAGES = {
     },
   ],
 }
+
+// CONDITION 2 — Single Adaptive
+INTRO_PAGES[2] = INTRO_PAGES[1]
 
 const COMPANION_OPTIONS = [
   { id: 'jordan2', image: jordan2Image },
