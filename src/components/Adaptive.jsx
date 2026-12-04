@@ -83,12 +83,13 @@ const STUDY_FILLER_AUDIO = {
 }
 
 const STUDY_TOPICS = [
-  { id: 'cost', name: 'Costs of Participating' },
-  { id: 'support', name: 'Getting Help with Participation' },
-  { id: 'logistics', name: 'Transportation and Financial Support' },
-  { id: 'doctor', name: 'Keeping My Doctor Informed' },
-  { id: 'side_effects', name: 'Side Effects' },
-  { id: 'quality', name: 'Quality of Care' },
+  { id: 'purpose', name: 'Purpose of Clinical Trials' },
+  { id: 'treatments', name: 'Clinical Trial Treatments' },
+  { id: 'design', name: 'How Clinical Trials Are Designed' },
+  { id: 'participation', name: 'What Participation Involves' },
+  { id: 'risks', name: 'Risks and Side Effects' },
+  { id: 'benefits', name: 'Potential Benefits' },
+  { id: 'rights_care', name: 'My Rights and Quality of Care' },
 ]
 
 const RESOURCE_PREVIEWS = {
