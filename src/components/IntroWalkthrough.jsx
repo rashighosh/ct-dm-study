@@ -26,19 +26,19 @@ const INTRO_PAGES = {
   // CONDITION 0 — Baseline (Information Only)
   0: [
     {
-      title: 'Understanding Clinical Trial Participation',
+      title: 'Information that Matters to You',
       description:
-        'Considering clinical trials as a treatment option can raise many questions. This website is designed to help you learn more about clinical trial participation.',
+        'Considering clinical trials as a treatment option raises different questions for everyone. This website is designed to provide information in order to addresses your needs, concerns, and priorities.',
     },
     {
-      title: 'Learning with a Virtual Character',
+      title: 'Talking it Through with a Virtual Character',
       description:
-        "You'll interact with an AI-powered virtual character who provides information about clinical trial participation. You can ask questions in your own words to learn more about the topics presented.",
+        "You'll interact with an AI-powered virtual character about what's on your mind regarding clinical trial participation. Sharing your perspectives and asking questions in your own words will help the virtual character find information that's relevant and useful for you.",
     },
     {
       title: 'The Conversation at a Glance',
       description:
-        "First, the virtual character will introduce themselves and their role. Then, you'll explore three topics related to clinical trial participation. For each topic, you'll receive information and have the opportunity to ask your own questions.",
+        "First, the virtual character will introduce themselves and their role. Then, they'll suggest three topics for you to explore. For each topic, you can ask questions you'd like answered or just share your thoughts, concerns, and circumstances to help the character provide information that's relevant to you.",
     },
     {
       title: 'The Virtual Information Guide',
