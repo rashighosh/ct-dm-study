@@ -1584,8 +1584,8 @@ export default function MainInteraction() {
       // Always allow the participant to continue.
       setShowResourceChoice(true)
       setShowChatInput(true)
-      // Ensure Alex's option is visible when closing finishes.
       setShowResourceOption(true)
+      setShowClosingInstructions(true)
     }
   }
 
