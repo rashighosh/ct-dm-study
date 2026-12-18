@@ -12,8 +12,22 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 // const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'https://d37uw0affmx3e1.cloudfront.net'
+
+// ============================================================
+// Helper function for SHA-256 for POST requests
+// ============================================================
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text),
+  )
+  return [...new Uint8Array(hash)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
 
 const CONDITION_NAMES = {
   0: 'Baseline',
@@ -140,33 +154,40 @@ export default function IntroWalkthrough() {
   useEffect(() => {
     if (entryLogPromiseRef.current) return
 
-    entryLogPromiseRef.current = fetch(
-      `${BASE_URL}/logs/log-conversation-entered`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+    async function logEntry() {
+      try {
+        const body = JSON.stringify({
           participant_id: participantId,
           c: condition,
           condition_name: CONDITION_NAMES[condition],
-        }),
-      },
-    )
-      .then((response) => {
+        })
+
+        const response = await fetch(
+          `${BASE_URL}/logs/log-conversation-entered`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-amz-content-sha256': await sha256Hex(body),
+            },
+            body,
+          },
+        )
+
         if (!response.ok) {
           throw new Error(`Entry logging failed: ${response.status}`)
         }
 
         console.log('Conversation entry logged')
         return true
-      })
-      .catch((error) => {
+      } catch (error) {
         console.error('Could not log conversation entry:', error)
         entryLogPromiseRef.current = null
         return false
-      })
+      }
+    }
+
+    entryLogPromiseRef.current = logEntry()
   }, [participantId, condition])
 
   const introPages = INTRO_PAGES[condition] ?? INTRO_PAGES[3]
@@ -212,17 +233,20 @@ export default function IntroWalkthrough() {
             throw new Error('Participant entry was not logged')
           }
 
+          const body = JSON.stringify({
+            participant_id: participantId,
+            selected_companion: selectedCompanion,
+          })
+
           const response = await fetch(
             `${BASE_URL}/logs/log-companion-selected`,
             {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
+                'x-amz-content-sha256': await sha256Hex(body),
               },
-              body: JSON.stringify({
-                participant_id: participantId,
-                selected_companion: selectedCompanion,
-              }),
+              body: body,
             },
           )
 

@@ -17,8 +17,22 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 // const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'https://d37uw0affmx3e1.cloudfront.net'
+
+// ============================================================
+// Helper function for SHA-256 for POST requests
+// ============================================================
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text),
+  )
+  return [...new Uint8Array(hash)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
 
 const CONDITION_NAMES = {
   1: 'Single Info Only',

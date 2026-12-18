@@ -6,8 +6,22 @@ import { faCheck, faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { useNavigate, useSearchParams } from 'react-router'
 
 // const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'https://d37uw0affmx3e1.cloudfront.net'
+
+// ============================================================
+// Helper function for SHA-256 for POST requests
+// ============================================================
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text),
+  )
+  return [...new Uint8Array(hash)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
 
 const TOPICS = [
   'Who pays for the cost of a clinical trial?',
@@ -62,37 +76,42 @@ export default function SelectTopics() {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    async function logConversationEntered() {
+    if (entryLogPromiseRef.current) return
+
+    async function logEntry() {
       try {
+        const body = JSON.stringify({
+          participant_id: participantId,
+          c: condition,
+          condition_name: CONDITION_NAMES[condition],
+        })
+
         const response = await fetch(
           `${BASE_URL}/logs/log-conversation-entered`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'x-amz-content-sha256': await sha256Hex(body),
             },
-            body: JSON.stringify({
-              participant_id: participantId,
-              c: condition,
-              condition_name: CONDITION_NAMES[condition],
-            }),
+            body: body,
           },
         )
 
         if (!response.ok) {
-          throw new Error(
-            `Conversation entry logging failed: ${response.status}`,
-          )
+          throw new Error(`Entry logging failed: ${response.status}`)
         }
 
-        const data = await response.json()
-        console.log('Conversation entered logged:', data)
+        console.log('Conversation entry logged')
+        return true
       } catch (error) {
         console.error('Could not log conversation entry:', error)
+        entryLogPromiseRef.current = null
+        return false
       }
     }
 
-    logConversationEntered()
+    entryLogPromiseRef.current = logEntry()
   }, [participantId, condition])
 
   const topics = useMemo(() => shuffleArray(TOPICS), [])

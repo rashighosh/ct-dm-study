@@ -7,8 +7,22 @@ import { Group } from 'three'
 // ============================================================
 
 // const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'https://d37uw0affmx3e1.cloudfront.net'
+
+// ============================================================
+// Helper function for SHA-256 for POST requests
+// ============================================================
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text),
+  )
+  return [...new Uint8Array(hash)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
 
 let activeCompanionId = null
 
@@ -597,15 +611,19 @@ function createSubtitleTimers({
 
 export async function prepareSpeech(text, character = 'doctor') {
   const activeHead = character === 'companion' ? head1 : head
+  const body = JSON.stringify({
+    text,
+    character,
+    companion: character === 'companion' ? activeCompanionId : null,
+  })
 
   const ttsRes = await fetch(`${BASE_URL}/tts`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text,
-      character,
-      companion: character === 'companion' ? activeCompanionId : null,
-    }),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
+    },
+    body: body,
   })
 
   if (!ttsRes.ok) {
@@ -798,14 +816,19 @@ export async function speakWithLipsync(
 ) {
   const activeHead = character === 'companion' ? head1 : head
 
+  const body = JSON.stringify({
+    text,
+    character,
+    companion: character === 'companion' ? activeCompanionId : null,
+  })
+
   const ttsRes = await fetch(`${BASE_URL}/tts`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text,
-      character,
-      companion: character === 'companion' ? activeCompanionId : null,
-    }),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
+    },
+    body: body,
   })
 
   const { audio, timestamps: rawTimestamps = [] } = await ttsRes.json()

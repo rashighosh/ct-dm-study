@@ -33,8 +33,22 @@ import SwipingCards from './SwipingCards'
 import { INTRO_VISUAL_CUES } from '../data/introVisualCues'
 
 // const BASE_URL = 'http://127.0.0.1:8000'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws'
+const BASE_URL = 'https://d37uw0affmx3e1.cloudfront.net'
+
+// ============================================================
+// Helper function for SHA-256 for POST requests
+// ============================================================
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text),
+  )
+  return [...new Uint8Array(hash)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
 
 const CONDITION_BASELINE = 0
 const CONDITION_SINGLE_CONSISTENT = 1
@@ -295,18 +309,21 @@ export default function MainInteraction() {
     setEntryLogError(false)
 
     try {
+      const body = JSON.stringify({
+        participant_id: participantId,
+        c: condition,
+        condition_name: CONDITION_NAMES[condition],
+      })
+
       const response = await fetch(
         `${BASE_URL}/logs/log-conversation-entered`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            c: condition,
-            condition_name: CONDITION_NAMES[condition],
-          }),
+          body: body,
         },
       )
 
@@ -515,17 +532,20 @@ export default function MainInteraction() {
 
     async function saveConversationTranscript() {
       try {
+        const body = JSON.stringify({
+          participant_id: participantId,
+          transcript: JSON.stringify(messages),
+        })
+
         const response = await fetch(
           `${BASE_URL}/logs/log-conversation-transcript`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'x-amz-content-sha256': await sha256Hex(body),
             },
-            body: JSON.stringify({
-              participant_id: participantId,
-              transcript: JSON.stringify(messages),
-            }),
+            body: body,
           },
         )
 
@@ -973,16 +993,19 @@ export default function MainInteraction() {
 
           // Log when the introduction finishes
           try {
+            const body = JSON.stringify({
+              participant_id: participantId,
+            })
+
             const response = await fetch(
               `${BASE_URL}/logs/log-intro-finished`,
               {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
+                  'x-amz-content-sha256': await sha256Hex(body),
                 },
-                body: JSON.stringify({
-                  participant_id: participantId,
-                }),
+                body: body,
               },
             )
 
@@ -1046,14 +1069,17 @@ export default function MainInteraction() {
   }
 
   async function prepareAlexTopicResponse() {
+    const body = JSON.stringify({
+      participant_id: participantId,
+    })
+
     const response = await fetch(`${BASE_URL}/study/alex-topic-response`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
       },
-      body: JSON.stringify({
-        participant_id: participantId,
-      }),
+      body: body,
     })
 
     if (!response.ok) {
@@ -1155,16 +1181,19 @@ export default function MainInteraction() {
     setIsResponding(true)
     setResponseStatus('Starting conversation')
 
+    const body = JSON.stringify({
+      participant_id: participantId,
+      selected_topics: [...selectedTopics],
+    })
+
     // Log the participant's final confirmed topic selections.
     fetch(`${BASE_URL}/logs/log-selected-topics`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
       },
-      body: JSON.stringify({
-        participant_id: participantId,
-        selected_topics: [...selectedTopics],
-      }),
+      body: body,
     })
       .then((response) => {
         if (!response.ok) {
@@ -1176,17 +1205,19 @@ export default function MainInteraction() {
       })
 
     try {
+      const body = JSON.stringify({
+        participant_id: participantId,
+        condition,
+        selected_topics: selectedTopics,
+      })
       // Initialize the confirmed topics in the backend.
       const response = await fetch(`${BASE_URL}/study/confirm-topics`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'x-amz-content-sha256': await sha256Hex(body),
         },
-        body: JSON.stringify({
-          participant_id: participantId,
-          condition,
-          selected_topics: selectedTopics,
-        }),
+        body: body,
       })
 
       if (!response.ok) {
@@ -1235,14 +1266,17 @@ export default function MainInteraction() {
       if (condition === CONDITION_BASELINE) {
         await handleStartAlexTopic(true, null, data.current_topic_index)
       } else {
+        const body = JSON.stringify({
+          participant_id: participantId,
+        })
+
         const openingResponse = await fetch(`${BASE_URL}/study/topic-opening`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-          }),
+          body: body,
         })
 
         if (!openingResponse.ok) {
@@ -1310,16 +1344,19 @@ export default function MainInteraction() {
     setShowClosingInstructions(false)
 
     try {
+      const body = JSON.stringify({
+        participant_id: participantId,
+        history: messages.filter((message) => message.from !== 'system'),
+      })
+
       // Prepare Alex's personalized resource recommendations.
       const alexClosingPromise = fetch(`${BASE_URL}/study/alex-closing`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'x-amz-content-sha256': await sha256Hex(body),
         },
-        body: JSON.stringify({
-          participant_id: participantId,
-          history: messages.filter((message) => message.from !== 'system'),
-        }),
+        body: body,
       })
         .then(async (response) => {
           if (!response.ok) {
@@ -1345,6 +1382,10 @@ export default function MainInteraction() {
           return null
         })
 
+      const jordanBody = JSON.stringify({
+        participant_id: participantId,
+        history: messages.filter((message) => message.from !== 'system'),
+      })
       // Prepare Jordan's closing response while Alex speaks.
       const jordanClosingPromise =
         condition !== CONDITION_BASELINE
@@ -1352,13 +1393,9 @@ export default function MainInteraction() {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
+                'x-amz-content-sha256': await sha256Hex(jordanBody),
               },
-              body: JSON.stringify({
-                participant_id: participantId,
-                history: messages.filter(
-                  (message) => message.from !== 'system',
-                ),
-              }),
+              body: jordanBody,
             })
               .then(async (response) => {
                 if (!response.ok) {
@@ -1511,16 +1548,19 @@ export default function MainInteraction() {
 
           setSuggestedResources(recommendations)
 
+          const body = JSON.stringify({
+            participant_id: participantId,
+            recommended_resources: closingData.recommended_resources,
+          })
+
           // Log Alex's personalized resource recommendations.
           fetch(`${BASE_URL}/logs/log-recommended-resources`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'x-amz-content-sha256': await sha256Hex(body),
             },
-            body: JSON.stringify({
-              participant_id: participantId,
-              recommended_resources: closingData.recommended_resources,
-            }),
+            body: body,
           })
             .then((response) => {
               if (!response.ok) {
@@ -1549,14 +1589,17 @@ export default function MainInteraction() {
       }
 
       // Log completion of the conversational portion.
+      const completeConversationBody = JSON.stringify({
+        participant_id: participantId,
+      })
+
       fetch(`${BASE_URL}/logs/log-conversation-finished`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'x-amz-content-sha256': await sha256Hex(completeConversationBody),
         },
-        body: JSON.stringify({
-          participant_id: participantId,
-        }),
+        body: completeConversationBody,
       })
         .then((response) => {
           if (!response.ok) {
@@ -1605,14 +1648,17 @@ export default function MainInteraction() {
 
       try {
         // Advance the active topic in the study backend.
+        const advanceTopicBody = JSON.stringify({
+          participant_id: participantId,
+        })
+
         const response = await fetch(`${BASE_URL}/study/advance-topic`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(advanceTopicBody),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-          }),
+          body: advanceTopicBody,
         })
 
         if (!response.ok) {
@@ -1622,15 +1668,18 @@ export default function MainInteraction() {
         const data = await response.json()
 
         // Log completion of the previous topic.
+        const topicCoveredBody = JSON.stringify({
+          participant_id: participantId,
+          topic_number: topicState.current_topic_index + 1,
+        })
+
         fetch(`${BASE_URL}/logs/log-topic-covered`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(topicCoveredBody),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            topic_number: topicState.current_topic_index + 1,
-          }),
+          body: topicCoveredBody,
         })
           .then((response) => {
             if (!response.ok) {
@@ -1666,15 +1715,18 @@ export default function MainInteraction() {
         setFocusedCharacter(conversationalSpeaker)
         setAwaitingTopicElaboration(false)
 
+        const body = JSON.stringify({
+          participant_id: participantId,
+        })
+
         // Generate Jordan's opening question using the evolving profile.
         const openingResponse = await fetch(`${BASE_URL}/study/topic-opening`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-          }),
+          body: body,
         })
 
         if (!openingResponse.ok) {
@@ -1752,16 +1804,19 @@ export default function MainInteraction() {
           ? '/study/initialize-info-only'
           : '/study/prepare-topics'
 
+      const body = JSON.stringify({
+        participant_id: participantId,
+        condition,
+        history: topicPreparationHistory,
+      })
+
       const responsePromise = fetch(`${BASE_URL}${topicEndpoint}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'x-amz-content-sha256': await sha256Hex(body),
         },
-        body: JSON.stringify({
-          participant_id: participantId,
-          condition,
-          history: topicPreparationHistory,
-        }),
+        body: body,
       }).then(async (response) => {
         if (!response.ok) {
           throw new Error(`Topic preparation failed: ${response.status}`)
@@ -1845,15 +1900,18 @@ export default function MainInteraction() {
       )
 
       if (suggestedTopicIds.length === 3) {
+        const body = JSON.stringify({
+          participant_id: participantId,
+          suggested_topics: suggestedTopicIds,
+        })
+
         fetch(`${BASE_URL}/logs/log-suggested-topics`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            suggested_topics: suggestedTopicIds,
-          }),
+          body: body,
         })
           .then((response) => {
             if (!response.ok) {
@@ -1983,7 +2041,7 @@ export default function MainInteraction() {
     }
   }
 
-  function handleOpeningContinue(additionalMessage = null) {
+  async function handleOpeningContinue(additionalMessage = null) {
     if (isResponding || openingComplete) return
 
     const text = additionalMessage?.trim()
@@ -2022,16 +2080,19 @@ export default function MainInteraction() {
       fillerIndex !== -1 ? updatedMessages[fillerIndex + 1]?.text || '' : ''
 
     // Log the completed opening elicitation.
+    const body = JSON.stringify({
+      participant_id: participantId,
+      opening_responses: openingResponses,
+      opening_summary: openingSummary,
+    })
+
     fetch(`${BASE_URL}/logs/log-opening-completed`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
       },
-      body: JSON.stringify({
-        participant_id: participantId,
-        opening_responses: openingResponses,
-        opening_summary: openingSummary,
-      }),
+      body: body,
     })
       .then((response) => {
         if (!response.ok) {
@@ -2109,17 +2170,20 @@ export default function MainInteraction() {
           fillerMessage,
         ]
         // Generate the LLM response, then prepare its audio in the background.
+        const body = JSON.stringify({
+          participant_id: participantId,
+          condition,
+          message: trimmed,
+          history: openingHistory,
+        })
+
         const responsePromise = fetch(`${BASE_URL}/study/opening-message`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            condition,
-            message: trimmed,
-            history: openingHistory,
-          }),
+          body: body,
         }).then(async (response) => {
           if (!response.ok) {
             throw new Error(`Study request failed: ${response.status}`)
@@ -2255,15 +2319,17 @@ export default function MainInteraction() {
         ((condition === CONDITION_MULTIPLE && focusedCharacter === 'Jordan') ||
           (isSingleWithSupport && awaitingTopicElaboration))
       ) {
+        const body = JSON.stringify({
+          participant_id: participantId,
+          message: trimmed,
+        })
         const response = await fetch(`${BASE_URL}/study/jordan-topic-turn`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            message: trimmed,
-          }),
+          body: body,
         })
 
         if (!response.ok) {
@@ -2358,16 +2424,19 @@ export default function MainInteraction() {
           setTimeout(resolve, 3000),
         )
 
+        const body = JSON.stringify({
+          participant_id: participantId,
+          message: trimmed,
+          history: conversationMessages,
+        })
+
         const response = await fetch(`${BASE_URL}/study/alex-topic-turn`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            message: trimmed,
-            history: conversationMessages,
-          }),
+          body: body,
         })
 
         if (!response.ok) {
@@ -2434,16 +2503,19 @@ export default function MainInteraction() {
 
       // Only log the start for a brand-new session.
       if (!savedSession.started) {
+        const body = JSON.stringify({
+          participant_id: participantId,
+        })
+
         const response = await fetch(
           `${BASE_URL}/logs/log-conversation-started`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'x-amz-content-sha256': await sha256Hex(body),
             },
-            body: JSON.stringify({
-              participant_id: participantId,
-            }),
+            body: body,
           },
         )
 
@@ -2537,17 +2609,20 @@ export default function MainInteraction() {
     // Log the participant's confirmed next-step selections.
     setIsResponding(true)
 
+    const body = JSON.stringify({
+      participant_id: participantId,
+      questions_available: discussionQuestions.length > 0,
+      questions_selected: viewQuestions,
+      resources_selected: viewResources,
+    })
+
     await fetch(`${BASE_URL}/logs/log-next-steps-selected`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
       },
-      body: JSON.stringify({
-        participant_id: participantId,
-        questions_available: discussionQuestions.length > 0,
-        questions_selected: viewQuestions,
-        resources_selected: viewResources,
-      }),
+      body: body,
     })
       .then((response) => {
         if (!response.ok) {
@@ -2675,18 +2750,21 @@ export default function MainInteraction() {
       prolificMessage = messageSections.join('\n\n')
     }
 
+    const body = JSON.stringify({
+      participant_id: participantId,
+      questions_requested: sendQuestions,
+      resources_requested: sendResources,
+      prolific_message: prolificMessage,
+    })
+
     // Save delivery preferences and the formatted message.
     await fetch(`${BASE_URL}/logs/log-material-delivery`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
       },
-      body: JSON.stringify({
-        participant_id: participantId,
-        questions_requested: sendQuestions,
-        resources_requested: sendResources,
-        prolific_message: prolificMessage,
-      }),
+      body: body,
     })
       .then((response) => {
         if (!response.ok) {
@@ -2754,14 +2832,17 @@ export default function MainInteraction() {
       setResponseStatus('Preparing suggested resources')
 
       try {
+        const body = JSON.stringify({
+          participant_id: participantId,
+        })
+
         const response = await fetch(`${BASE_URL}/jordan/suggest-resources`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-          }),
+          body: body,
         })
 
         if (!response.ok) {
@@ -2774,20 +2855,23 @@ export default function MainInteraction() {
 
         // Log recommended resources and their explanations
         try {
+          const body = JSON.stringify({
+            participant_id: participantId,
+            recommended_resources:
+              condition === CONDITION_BASELINE
+                ? [{ status: 'viewed_resources' }]
+                : (data.resource_explanations ?? []),
+          })
+
           const logResponse = await fetch(
             `${BASE_URL}/logs/log-recommended-resources`,
             {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
+                'x-amz-content-sha256': await sha256Hex(body),
               },
-              body: JSON.stringify({
-                participant_id: participantId,
-                recommended_resources:
-                  condition === CONDITION_BASELINE
-                    ? [{ status: 'viewed_resources' }]
-                    : (data.resource_explanations ?? []),
-              }),
+              body: body,
             },
           )
 
@@ -2871,15 +2955,18 @@ export default function MainInteraction() {
     setPreviewResource(resource)
 
     try {
+      const body = JSON.stringify({
+        participant_id: participantId,
+        resource_id: resource.id,
+      })
+
       const response = await fetch(`${BASE_URL}/logs/log-resource-preview`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'x-amz-content-sha256': await sha256Hex(body),
         },
-        body: JSON.stringify({
-          participant_id: participantId,
-          resource_id: resource.id,
-        }),
+        body: body,
       })
 
       if (!response.ok) {
@@ -2904,18 +2991,21 @@ export default function MainInteraction() {
 
     resourceLoggingQueueRef.current = resourceLoggingQueueRef.current
       .then(async () => {
+        const body = JSON.stringify({
+          participant_id: participantId,
+          resource_id: resourceId,
+          event,
+        })
+
         const response = await fetch(
           `${BASE_URL}/logs/log-resource-request-event`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'x-amz-content-sha256': await sha256Hex(body),
             },
-            body: JSON.stringify({
-              participant_id: participantId,
-              resource_id: resourceId,
-              event,
-            }),
+            body: body,
           },
         )
 
@@ -2932,17 +3022,20 @@ export default function MainInteraction() {
     // Save updated selections sequentially
     resourceLoggingQueueRef.current = resourceLoggingQueueRef.current
       .then(async () => {
+        const body = JSON.stringify({
+          participant_id: participantId,
+          selected_resources: updated,
+        })
+
         const response = await fetch(
           `${BASE_URL}/logs/log-selected-resources`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              'x-amz-content-sha256': await sha256Hex(body),
             },
-            body: JSON.stringify({
-              participant_id: participantId,
-              selected_resources: updated,
-            }),
+            body: body,
           },
         )
 
@@ -2977,17 +3070,20 @@ export default function MainInteraction() {
       await transcriptLoggingQueueRef.current
 
       // 2. Save final transcript
+      const body = JSON.stringify({
+        participant_id: participantId,
+        transcript: JSON.stringify(messages),
+      })
+
       const transcriptResponse = await fetch(
         `${BASE_URL}/logs/log-conversation-transcript`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(body),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            transcript: JSON.stringify(messages),
-          }),
+          body: body,
         },
       )
 
@@ -2998,16 +3094,19 @@ export default function MainInteraction() {
       }
 
       // 3. Log finished timestamp
+      const finishedTimestampBody = JSON.stringify({
+        participant_id: participantId,
+      })
+
       const finishResponse = await fetch(
         `${BASE_URL}/logs/log-conversation-finished`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(finishedTimestampBody),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-          }),
+          body: finishedTimestampBody,
         },
       )
 
@@ -3024,17 +3123,20 @@ export default function MainInteraction() {
       await resourceLoggingQueueRef.current
 
       // Save final list of opened resources
+      const selectedResourcesBody = JSON.stringify({
+        participant_id: participantId,
+        selected_resources: openedResourcesRef.current,
+      })
+
       const resourcesResponse = await fetch(
         `${BASE_URL}/logs/log-selected-resources`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(selectedResourcesBody),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-            selected_resources: openedResourcesRef.current,
-          }),
+          body: selectedResourcesBody,
         },
       )
 
@@ -3045,16 +3147,19 @@ export default function MainInteraction() {
       }
 
       // Log overall website completion
+      const websiteCompletionBody = JSON.stringify({
+        participant_id: participantId,
+      })
+
       const websiteFinishResponse = await fetch(
         `${BASE_URL}/logs/log-finished`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'x-amz-content-sha256': await sha256Hex(websiteCompletionBody),
           },
-          body: JSON.stringify({
-            participant_id: participantId,
-          }),
+          body: websiteCompletionBody,
         },
       )
 

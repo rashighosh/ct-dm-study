@@ -1,31 +1,55 @@
 // const BASE_URL = 'http://127.0.0.1:8000/pilot'
-const BASE_URL =
-  'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws/pilot'
+// const BASE_URL =
+//   'https://7bnfepvywhuc3ip5onitak3se40hivzn.lambda-url.us-east-1.on.aws/pilot'
+const BASE_URL = 'https://d37uw0affmx3e1.cloudfront.net/pilot'
+
+// ============================================================
+// Helper function for SHA-256 for POST requests
+// ============================================================
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text),
+  )
+  return [...new Uint8Array(hash)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
 
 export async function logMainInteraction(participantId, transcript) {
   if (!participantId) return
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+    transcript: JSON.stringify(transcript),
+  })
+
   await fetch(`${BASE_URL}/log-main-interaction`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      participant_id: participantId,
-      transcript: JSON.stringify(transcript),
-    }),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
+    },
+    body: body,
   })
 }
 
 export async function logGoalSetting(participantId, payload) {
   if (!participantId) return
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+    goals: JSON.stringify(payload),
+    timestamp: new Date().toISOString(),
+  })
+
   await fetch(`${BASE_URL}/log-goal-setting`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      participant_id: participantId,
-      goals: JSON.stringify(payload),
-      timestamp: new Date().toISOString(),
-    }),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
+    },
+    body: body,
   })
 }
 
@@ -46,16 +70,21 @@ export async function logSession(participantId, condition) {
   console.log('CONDITION NAME IS', conditionName)
   console.log('ID IS', participantId)
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+    condition,
+    condition_name: conditionName,
+    start_time: new Date().toISOString(),
+  })
+
   try {
     const response = await fetch(`${BASE_URL}/log-session`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        participant_id: participantId,
-        condition,
-        condition_name: conditionName,
-        start_time: new Date().toISOString(),
-      }),
+      headers: {
+        'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
+      },
+      body: body,
     })
 
     const data = await response.json().catch(() => null)
@@ -78,16 +107,21 @@ export async function logNotesReview(
     throw new Error('participantId is required to save the notes review.')
   }
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+    selected_notes: selectedNotes,
+    selected_alex_resources: selectedAlexResources,
+    all_notes: allNotes,
+    all_alex_resources: allAlexResources,
+  })
+
   const response = await fetch(`${BASE_URL}/save-notes-review`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      participant_id: participantId,
-      selected_notes: selectedNotes,
-      selected_alex_resources: selectedAlexResources,
-      all_notes: allNotes,
-      all_alex_resources: allAlexResources,
-    }),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
+    },
+    body: body,
   })
 
   const data = await response.json().catch(() => null)
@@ -106,16 +140,19 @@ export async function incrementInteractionCount(
   field,
   amount = 1,
 ) {
+  const body = JSON.stringify({
+    participant_id: participantId,
+    field,
+    amount,
+  })
+
   const response = await fetch(`${BASE_URL}/increment-interaction-count`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
     },
-    body: JSON.stringify({
-      participant_id: participantId,
-      field,
-      amount,
-    }),
+    body: body,
   })
 
   if (!response.ok) {
@@ -136,15 +173,18 @@ export async function logFinishButtonAppeared(participantId) {
     )
   }
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+    appeared_at: new Date().toISOString(),
+  })
+
   const response = await fetch(`${BASE_URL}/log-finish-button-appeared`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
     },
-    body: JSON.stringify({
-      participant_id: participantId,
-      appeared_at: new Date().toISOString(),
-    }),
+    body: body,
   })
 
   const responseText = await response.text()
@@ -161,15 +201,18 @@ export async function logFinishButtonAppeared(participantId) {
 export async function logIntroPart(participantId, introTranscript) {
   if (!participantId) return
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+    intro_part: JSON.stringify(introTranscript),
+  })
+
   const response = await fetch(`${BASE_URL}/log-intro-part`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
     },
-    body: JSON.stringify({
-      participant_id: participantId,
-      intro_part: JSON.stringify(introTranscript),
-    }),
+    body: body,
   })
 
   const result = await response.json().catch(() => null)
@@ -188,14 +231,17 @@ export async function logIntroPart(participantId, introTranscript) {
 export async function incrementConversationTurns(participantId) {
   if (!participantId) return
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+  })
+
   const response = await fetch(`${BASE_URL}/increment-conversation-turns`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
     },
-    body: JSON.stringify({
-      participant_id: participantId,
-    }),
+    body: body,
   })
 
   if (!response.ok) {
@@ -208,14 +254,17 @@ export async function incrementConversationTurns(participantId) {
 export async function logIntroFinished(participantId) {
   if (!participantId) return
 
+  const body = JSON.stringify({
+    participant_id: participantId,
+  })
+
   const response = await fetch(`${BASE_URL}/log-intro-finished`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'x-amz-content-sha256': await sha256Hex(body),
     },
-    body: JSON.stringify({
-      participant_id: participantId,
-    }),
+    body: body,
   })
 
   if (!response.ok) {
@@ -234,15 +283,18 @@ export async function logSummaryUrl(participantId, summaryUrl) {
   }
 
   try {
+    const body = JSON.stringify({
+      participant_id: participantId,
+      summary_url: summaryUrl,
+    })
+
     const response = await fetch(`${BASE_URL}/log-summary-url`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
       },
-      body: JSON.stringify({
-        participant_id: participantId,
-        summary_url: summaryUrl,
-      }),
+      body: body,
     })
 
     const data = await response.json().catch(() => null)
@@ -276,15 +328,18 @@ export async function logSummaryRequest(participantId, clicked_print_summary) {
   }
 
   try {
+    const body = JSON.stringify({
+      participant_id: participantId,
+      clicked_print_summary: Boolean(clicked_print_summary),
+    })
+
     const response = await fetch(`${BASE_URL}/log-summary-request`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-amz-content-sha256': await sha256Hex(body),
       },
-      body: JSON.stringify({
-        participant_id: participantId,
-        clicked_print_summary: Boolean(clicked_print_summary),
-      }),
+      body: body,
     })
 
     const data = await response.json().catch(() => null)
